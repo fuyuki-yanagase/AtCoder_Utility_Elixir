@@ -22,6 +22,12 @@ defmodule FastScanner do
   @spec read() :: String.t()
   def read, do: read_one(&next_token/2)
 
+  # String n個の配列を読み込み
+  @spec reads(non_neg_integer()) :: [String.t()]
+  def reads(n) when is_integer(n) and n >= 0 do
+    read_one(fn mode, buffer -> take_tokens(mode, buffer, n, []) end)
+  end
+
   # intを1つ読み込み (最適化あり、1文字ずつ読んで構築)
   @spec readint() :: integer()
   def readint, do: read_one(&next_int/2)
@@ -65,7 +71,17 @@ defmodule FastScanner do
     end
   end
 
-  # 整数のリストは末尾再帰、読み残しは最後にまとめて返す
+  # 文字列リストを末尾再帰で構築、読み残しは最後にまとめて返す
+  @spec take_tokens(mode(), String.t(), non_neg_integer(), [String.t()]) ::
+          {[String.t()], String.t()}
+  defp take_tokens(_, buffer, 0, values), do: {Enum.reverse(values), buffer}
+
+  defp take_tokens(mode, buffer, n, values) when n > 0 and is_list(values) do
+    {value, rest} = next_token(mode, buffer)
+    take_tokens(mode, rest, n - 1, [value | values])
+  end
+
+  # 整数のリストを末尾再帰で構築、読み残しは最後にまとめて返す
   @spec take_ints(mode(), String.t(), non_neg_integer(), [integer()]) ::
           {[integer()], String.t()}
   defp take_ints(_, buffer, 0, values), do: {Enum.reverse(values), buffer}
