@@ -1,4 +1,6 @@
 defmodule FastScanner do
+  # Library URL : https://github.com/fuyuki-yanagase/AtCoder_Utility_Elixir/blob/main/lib/library/fast_scanner.ex
+
   @moduledoc "競技プログラミング用の高速標準入力。 バッファを自分で読んでintなどを構築"
   @key {__MODULE__, :input}
 

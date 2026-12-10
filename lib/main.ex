@@ -1,3 +1,5 @@
+# Library URL : https://github.com/fuyuki-yanagase/AtCoder_Utility_Elixir/blob/main/lib/library/elixir_template.exs
+
 defmodule Main do
   defdelegate read(), to: FastScanner
   defdelegate readint(), to: FastScanner

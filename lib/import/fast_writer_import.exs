@@ -1,4 +1,6 @@
 defmodule FastWriter do
+  # Library URL : https://github.com/fuyuki-yanagase/AtCoder_Utility_Elixir/blob/main/lib/library/fast_writer.ex
+
   @moduledoc "競技プログラミング用の標準出力。flushは標準でoff"
 
   @key {__MODULE__, :output}
