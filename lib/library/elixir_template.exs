@@ -14,10 +14,18 @@ defmodule Main do
   defdelegate writelist2(rows, separator \\ " "), to: FastWriter
 
   @interactive false
+  @multi_test false
 
   def main do
     FastScanner.init(if "--local" in System.argv(), do: :line, else: :all)
-    FastWriter.run(&solve/0, if(@interactive, do: :interactive, else: :batch))
+
+    FastWriter.run(
+      fn ->
+        t = if @multi_test, do: readint(), else: 1
+        Enum.each(1..t//1, fn _ -> solve() end)
+      end,
+      if(@interactive, do: :interactive, else: :batch)
+    )
   end
 
   def solve do
