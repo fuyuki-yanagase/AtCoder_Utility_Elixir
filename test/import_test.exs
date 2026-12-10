@@ -1,0 +1,54 @@
+defmodule UtilityElixir.ImportTest do
+  use ExUnit.Case
+
+  test "the standalone copies retain their library modules" do
+    modules = [
+      {"fast_scanner", UtilityElixir.FastScanner},
+      {"fast_writer", UtilityElixir.FastWriter},
+      {"gcd_lcm", UtilityElixir.GcdLcm},
+      {"mod_int", UtilityElixir.ModInt},
+      {"priority_queue", UtilityElixir.PriorityQueue}
+    ]
+
+    for {name, module} <- modules do
+      standalone = File.read!(Path.expand("../lib/import/#{name}_import.exs", __DIR__))
+      assert standalone == guarded_source(name, module)
+    end
+  end
+
+  test "the standalone Dijkstra copy includes the namespaced priority queue" do
+    standalone = File.read!(Path.expand("../lib/import/dijkstra_import.exs", __DIR__))
+
+    queue = guarded_source("priority_queue", UtilityElixir.PriorityQueue)
+    solver = guarded_source("dijkstra", UtilityElixir.Dijkstra)
+    assert standalone == queue <> "\n" <> solver
+  end
+
+  test "the standalone copy reuses modules already compiled by Mix" do
+    path = Path.expand("../lib/import/dijkstra_import.exs", __DIR__)
+
+    assert Code.ensure_loaded?(UtilityElixir.PriorityQueue)
+    assert Code.ensure_loaded?(UtilityElixir.Dijkstra)
+    assert Code.compile_file(path) == []
+  end
+
+  @spec guarded_source(String.t(), module()) :: String.t()
+  defp guarded_source(name, module) do
+    body =
+      "../lib/library/#{name}.ex"
+      |> Path.expand(__DIR__)
+      |> File.read!()
+      |> String.split("\n")
+      |> Enum.map_join("\n", fn
+        "" -> ""
+        line -> "  " <> line
+      end)
+
+    wrapper =
+      "unless match?({:module, _}, Code.ensure_compiled(#{inspect(module)})) do\n" <>
+        body <> "end\n"
+
+    formatted = wrapper |> Code.format_string!() |> IO.iodata_to_binary()
+    formatted <> "\n"
+  end
+end

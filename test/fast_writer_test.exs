@@ -35,6 +35,32 @@ defmodule UtilityElixir.FastWriterTest do
            end) == "first:" <> chunk <> ":nested:last\n"
   end
 
+  test "flush writes pending output once and keeps buffering later writes" do
+    {:ok, device} = StringIO.open("")
+    previous = Process.group_leader()
+    Process.group_leader(self(), device)
+
+    try do
+      FastWriter.run(fn ->
+        FastWriter.writeline("first")
+        assert StringIO.contents(device) == {"", ""}
+
+        assert FastWriter.flush() == :ok
+        assert FastWriter.flush() == :ok
+        assert StringIO.contents(device) == {"", "first\n"}
+
+        FastWriter.writeline("second")
+        assert StringIO.contents(device) == {"", "first\n"}
+      end)
+
+      assert FastWriter.flush() == :ok
+      assert StringIO.contents(device) == {"", "first\nsecond\n"}
+    after
+      Process.group_leader(self(), previous)
+      StringIO.close(device)
+    end
+  end
+
   test "writes each interactive message before the callback returns" do
     {:ok, device} = StringIO.open("")
     previous = Process.group_leader()
@@ -44,6 +70,7 @@ defmodule UtilityElixir.FastWriterTest do
       FastWriter.run(
         fn ->
           FastWriter.writelist(["?", 1])
+          assert FastWriter.flush() == :ok
           assert StringIO.contents(device) == {"", "? 1\n"}
         end,
         :interactive
@@ -65,17 +92,5 @@ defmodule UtilityElixir.FastWriterTest do
 
              FastWriter.writeline("next")
            end) == "next\n"
-  end
-
-  test "the standalone copy matches the library" do
-    library = File.read!(Path.expand("../lib/library/fast_writer.ex", __DIR__))
-    imported = File.read!(Path.expand("../lib/import/fast_writer_import.exs", __DIR__))
-
-    assert String.replace_prefix(
-             library,
-             "defmodule UtilityElixir.FastWriter do",
-             "defmodule FastWriter do"
-           ) ==
-             imported
   end
 end

@@ -1,7 +1,7 @@
 defmodule UtilityElixir.FastWriter do
   # Library URL : https://github.com/fuyuki-yanagase/AtCoder_Utility_Elixir/blob/main/lib/library/fast_writer.ex
 
-  @moduledoc "競技プログラミング用の標準出力。flushは標準でoff"
+  @moduledoc "競技プログラミング用の標準出力。出力をまとめ、必要に応じて即時に書き出す。"
 
   @key {__MODULE__, :output}
   @buffer_size 65536
@@ -13,12 +13,12 @@ defmodule UtilityElixir.FastWriter do
   @spec run((-> result), mode()) :: result when result: var
   def run(solve, mode \\ :batch) when is_function(solve, 0) and mode in [:batch, :interactive] do
     previous = Process.get(@key)
-    :ok = write_pending(previous)
+    :ok = flush()
     Process.put(@key, if(mode == :batch, do: {0, []}, else: :interactive))
 
     try do
       result = solve.()
-      :ok = write_pending(Process.get(@key))
+      :ok = flush()
       result
     after
       restore(previous)
@@ -46,6 +46,20 @@ defmodule UtilityElixir.FastWriter do
     Enum.each(rows, &writelist(&1, separator))
   end
 
+  @doc "バッファに残っている出力をすぐに書き出す。"
+  @spec flush() :: :ok
+  def flush do
+    case Process.get(@key) do
+      {_, [_ | _] = chunks} ->
+        :ok = IO.write(Enum.reverse(chunks))
+        Process.put(@key, {0, []})
+        :ok
+
+      _ ->
+        :ok
+    end
+  end
+
   # --------------------- Internal Method ---------------------
 
   # UTF-8コードを逆順に積んで、バッファサイズに達したらまとめて出力
@@ -71,10 +85,6 @@ defmodule UtilityElixir.FastWriter do
         IO.write(data)
     end
   end
-
-  @spec write_pending(state()) :: :ok
-  defp write_pending({_, [_ | _] = chunks}), do: IO.write(Enum.reverse(chunks))
-  defp write_pending(_), do: :ok
 
   #  内側のrunを始める前に、外側の出力を済ませているので空のバッファに戻す
   @spec restore(state()) :: :ok
