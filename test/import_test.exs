@@ -8,6 +8,7 @@ defmodule UtilityElixir.ImportTest do
       {"fast_writer", UtilityElixir.FastWriter},
       {"gcd_lcm", UtilityElixir.GcdLcm},
       {"mod_int", UtilityElixir.ModInt},
+      {"mod_pow", UtilityElixir.ModPow},
       {"prime_factorize", UtilityElixir.PrimeFactorize},
       {"priority_queue", UtilityElixir.PriorityQueue},
       {"trie_tree", UtilityElixir.ByteTrie},
