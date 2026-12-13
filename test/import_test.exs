@@ -8,6 +8,7 @@ defmodule UtilityElixir.ImportTest do
       {"gcd_lcm", UtilityElixir.GcdLcm},
       {"mod_int", UtilityElixir.ModInt},
       {"priority_queue", UtilityElixir.PriorityQueue},
+      {"trie_tree", UtilityElixir.ByteTrie},
       {"union_find", UtilityElixir.UnionFind}
     ]
 
