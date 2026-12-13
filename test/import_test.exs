@@ -7,7 +7,8 @@ defmodule UtilityElixir.ImportTest do
       {"fast_writer", UtilityElixir.FastWriter},
       {"gcd_lcm", UtilityElixir.GcdLcm},
       {"mod_int", UtilityElixir.ModInt},
-      {"priority_queue", UtilityElixir.PriorityQueue}
+      {"priority_queue", UtilityElixir.PriorityQueue},
+      {"union_find", UtilityElixir.UnionFind}
     ]
 
     for {name, module} <- modules do
