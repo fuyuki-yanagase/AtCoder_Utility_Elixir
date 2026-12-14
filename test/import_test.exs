@@ -3,6 +3,7 @@ defmodule UtilityElixir.ImportTest do
 
   test "the standalone copies retain their library modules" do
     modules = [
+      {"binary_search", UtilityElixir.BinarySearch},
       {"eratos", UtilityElixir.Eratos},
       {"fast_scanner", UtilityElixir.FastScanner},
       {"fast_writer", UtilityElixir.FastWriter},
