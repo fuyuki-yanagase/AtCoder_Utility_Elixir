@@ -7,6 +7,7 @@ defmodule UtilityElixir.ImportTest do
       {"eratos", UtilityElixir.Eratos},
       {"fast_scanner", UtilityElixir.FastScanner},
       {"fast_writer", UtilityElixir.FastWriter},
+      {"fenwick_tree", UtilityElixir.FenwickTree},
       {"gcd_lcm", UtilityElixir.GcdLcm},
       {"mod_int", UtilityElixir.ModInt},
       {"mod_pow", UtilityElixir.ModPow},
