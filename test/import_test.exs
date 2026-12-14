@@ -54,6 +54,18 @@ defmodule UtilityElixir.ImportTest do
     assert Code.compile_file(path) == []
   end
 
+  test "the standalone segment tree copy includes Monoid" do
+    path = Path.expand("../lib/import/segment_tree_import.exs", __DIR__)
+    standalone = File.read!(path)
+
+    monoid = guarded_source("monoid", UtilityElixir.Monoid)
+    segment_tree = guarded_source("segment_tree", UtilityElixir.SegmentTree)
+    assert standalone == monoid <> "\n" <> segment_tree
+    assert Code.ensure_loaded?(UtilityElixir.Monoid)
+    assert Code.ensure_loaded?(UtilityElixir.SegmentTree)
+    assert Code.compile_file(path) == []
+  end
+
   test "the standalone copy reuses modules already compiled by Mix" do
     path = Path.expand("../lib/import/dijkstra_import.exs", __DIR__)
 

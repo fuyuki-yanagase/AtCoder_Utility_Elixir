@@ -36,6 +36,8 @@ defmodule UtilityElixir.PrimeFactorize do
 
   def prime_factorize(n) when is_integer(n), do: raise(ArgumentError, "i64 の上限を超えています")
 
+  # --------------------- Internal Method ---------------------
+
   @spec strip_factor(pos_integer(), pos_integer(), [pos_integer()]) ::
           {pos_integer(), [pos_integer()]}
   defp strip_factor(n, prime, factors) when rem(n, prime) == 0 do
