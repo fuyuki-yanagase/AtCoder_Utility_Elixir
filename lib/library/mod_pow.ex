@@ -46,4 +46,29 @@ defmodule UtilityElixir.ModPow do
 
     pow_loop(rem(base * base, modulus), div(exponent, 2), modulus, result)
   end
+
+  @spec mod_normalize(integer(), pos_integer()) :: non_neg_integer()
+  def mod_normalize(value, modulus)
+      when is_integer(value) and is_integer(modulus) and 0 < modulus do
+    Integer.mod(value, modulus)
+  end
+
+  @spec mod_mul(integer(), integer(), pos_integer()) :: non_neg_integer()
+  def mod_mul(left, right, modulus)
+      when is_integer(left) and is_integer(right) and is_integer(modulus) and 0 < modulus do
+    mod_normalize(left * right, modulus)
+  end
+
+  @doc "素数の法で割り算。分母が法で割り切れる場合はnil"
+  @spec mod_div_prime(integer(), integer(), pos_integer()) :: non_neg_integer() | nil
+  def mod_div_prime(numerator, denominator, modulus)
+      when is_integer(numerator) and is_integer(denominator) and is_integer(modulus) and
+             1 < modulus do
+    if rem(denominator, modulus) == 0 do
+      nil
+    else
+      inverse = mod_pow(denominator, modulus - 2, modulus)
+      mod_mul(numerator, inverse, modulus)
+    end
+  end
 end
