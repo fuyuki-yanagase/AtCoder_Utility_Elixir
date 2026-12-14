@@ -29,6 +29,18 @@ defmodule UtilityElixir.ImportTest do
     assert standalone == queue <> "\n" <> solver
   end
 
+  test "the standalone permutation and combination copy includes ModPow" do
+    path = Path.expand("../lib/import/permutation_combination_import.exs", __DIR__)
+    standalone = File.read!(path)
+
+    mod_pow = guarded_source("mod_pow", UtilityElixir.ModPow)
+    combination = guarded_source("permutation_combination", UtilityElixir.PermutationCombination)
+    assert standalone == mod_pow <> "\n" <> combination
+    assert Code.ensure_loaded?(UtilityElixir.ModPow)
+    assert Code.ensure_loaded?(UtilityElixir.PermutationCombination)
+    assert Code.compile_file(path) == []
+  end
+
   test "the standalone copy reuses modules already compiled by Mix" do
     path = Path.expand("../lib/import/dijkstra_import.exs", __DIR__)
 
