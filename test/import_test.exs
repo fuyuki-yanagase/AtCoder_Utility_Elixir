@@ -30,6 +30,18 @@ defmodule UtilityElixir.ImportTest do
     assert standalone == queue <> "\n" <> solver
   end
 
+  test "the standalone coordinate compression copy includes BinarySearch" do
+    path = Path.expand("../lib/import/coordinate_compression_import.exs", __DIR__)
+    standalone = File.read!(path)
+
+    search = guarded_source("binary_search", UtilityElixir.BinarySearch)
+    compression = guarded_source("coordinate_compression", UtilityElixir.CoordinateCompression)
+    assert standalone == search <> "\n" <> compression
+    assert Code.ensure_loaded?(UtilityElixir.BinarySearch)
+    assert Code.ensure_loaded?(UtilityElixir.CoordinateCompression)
+    assert Code.compile_file(path) == []
+  end
+
   test "the standalone permutation and combination copy includes ModPow" do
     path = Path.expand("../lib/import/permutation_combination_import.exs", __DIR__)
     standalone = File.read!(path)
