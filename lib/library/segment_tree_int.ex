@@ -1,7 +1,32 @@
 defmodule UtilityElixir.SegmentTreeInt do
   # Library URL : https://github.com/fuyuki-yanagase/AtCoder_Utility_Elixir/blob/main/lib/library/segment_tree_int.ex
 
-  @moduledoc "符号付き64ビット整数の可変セグメント木"
+  @moduledoc """
+  符号付き64ビット整数を格納する可変セグメント木。
+
+  - `new/2` に入力値と集約用の `Monoid` を渡す。
+  - `set/3` と `add/3` はその場で更新して `:ok` を返す。
+  - 集約区間は 0 始まりの半開区間。
+  - 最小値には64ビットの最大値、最大値には最小値を単位元に使える。
+
+  ## 使用例
+
+  ~~~elixir
+  iex> alias UtilityElixir.{Monoid, SegmentTreeInt}
+  iex> min = Monoid.new(9_223_372_036_854_775_807, &Kernel.min/2)
+  iex> tree = SegmentTreeInt.new([2, 5, 7], min)
+  iex> SegmentTreeInt.set(tree, 0, 8)
+  :ok
+  iex> SegmentTreeInt.query(tree, 0, 3)
+  5
+  iex> SegmentTreeInt.add(tree, 2, -4)
+  :ok
+  iex> SegmentTreeInt.get(tree, 2)
+  3
+  iex> SegmentTreeInt.all(tree)
+  3
+  ~~~
+  """
 
   alias UtilityElixir.Monoid
 
@@ -16,7 +41,18 @@ defmodule UtilityElixir.SegmentTreeInt do
             monoid: Monoid.t(integer())
           }
 
-  @doc "入力順の値とモノイドから木を作り、余った葉は単位元で埋める"
+  @doc """
+  入力順の値とモノイドから木を作り、余った葉は単位元で埋める
+
+  ## 使用例
+
+  ~~~elixir
+  iex> alias UtilityElixir.{Monoid, SegmentTreeInt}
+  iex> tree = SegmentTreeInt.new([2, 5, 1], Monoid.new(0, &Kernel.+/2))
+  iex> SegmentTreeInt.all(tree)
+  8
+  ~~~
+  """
   @spec new([integer()], Monoid.t(integer())) :: t()
   def new(values, %Monoid{identity: identity, combine: combine} = monoid)
       when is_list(values) and is_integer(identity) do
@@ -62,7 +98,20 @@ defmodule UtilityElixir.SegmentTreeInt do
     set(tree, index, get(tree, index) + delta)
   end
 
-  @doc "半開区間 `[left, right)` を左から結合、空なら単位元"
+  @doc """
+  半開区間 `[left, right)` を左から結合、空なら単位元
+
+  ## 使用例
+
+  ~~~elixir
+  iex> alias UtilityElixir.{Monoid, SegmentTreeInt}
+  iex> tree = SegmentTreeInt.new([2, 5, 1], Monoid.new(0, &Kernel.+/2))
+  iex> SegmentTreeInt.set(tree, 1, 7)
+  :ok
+  iex> SegmentTreeInt.query(tree, 1, 3)
+  8
+  ~~~
+  """
   @spec query(t(), non_neg_integer(), non_neg_integer()) :: integer()
   def query(%__MODULE__{size: size, base: base, data: data, monoid: monoid}, left, right)
       when is_integer(left) and is_integer(right) and 0 <= left and left <= right and

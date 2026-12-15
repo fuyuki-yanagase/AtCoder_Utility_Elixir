@@ -1,7 +1,24 @@
 defmodule UtilityElixir.PrimeFactorize do
   # Library URL : https://github.com/fuyuki-yanagase/AtCoder_Utility_Elixir/blob/main/lib/library/prime_factorize.ex
 
-  @moduledoc "Miller–Rabin と Pollard Rho による i64 範囲の素数判定・素因数分解"
+  @moduledoc """
+  符号付き64ビットの上限までの整数を素数判定・素因数分解する。
+
+  - `is_prime/1` は素数かどうかを返す。
+  - `prime_factorize/1` は重複を含めて素因数を昇順に返し、`1` 以下では空のリストを返す。
+
+  ## 使用例
+
+  ~~~elixir
+  iex> alias UtilityElixir.PrimeFactorize, as: PF
+  iex> PF.is_prime(97)
+  true
+  iex> PF.is_prime(84)
+  false
+  iex> PF.prime_factorize(84)
+  [2, 2, 3, 7]
+  ~~~
+  """
 
   import Bitwise
 
@@ -10,6 +27,16 @@ defmodule UtilityElixir.PrimeFactorize do
   @small_primes [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37]
   @batch_size 64
 
+  @doc """
+  符号付き64ビットの上限以下で、入力が素数かどうかを判定する。
+
+  ## 使用例
+
+  ~~~elixir
+  iex> UtilityElixir.PrimeFactorize.is_prime(97)
+  true
+  ~~~
+  """
   @spec is_prime(integer()) :: boolean()
   def is_prime(n) when is_integer(n) and n <= 1, do: false
   def is_prime(n) when n in @small_primes, do: true
@@ -20,6 +47,16 @@ defmodule UtilityElixir.PrimeFactorize do
 
   def is_prime(n) when is_integer(n), do: raise(ArgumentError, "i64 の上限を超えています")
 
+  @doc """
+  符号付き64ビットの上限以下の整数を素因数分解する。素因数は重複を含めて昇順で返す。
+
+  ## 使用例
+
+  ~~~elixir
+  iex> UtilityElixir.PrimeFactorize.prime_factorize(84)
+  [2, 2, 3, 7]
+  ~~~
+  """
   @spec prime_factorize(integer()) :: [pos_integer()]
   def prime_factorize(n) when is_integer(n) and n <= 1, do: []
 

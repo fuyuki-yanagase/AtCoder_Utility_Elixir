@@ -5,6 +5,19 @@ defmodule UtilityElixir.FastWriterTest do
 
   alias UtilityElixir.FastWriter
 
+  @spec init_example() :: :ok
+  defp init_example do
+    FastWriter.run(fn ->
+      FastWriter.write("sum: ")
+      FastWriter.writeline(42)
+      FastWriter.writelist([1, 2, 3])
+    end)
+  end
+
+  test "initialization example" do
+    assert capture_io(&init_example/0) == "sum: 42\n1 2 3\n"
+  end
+
   test "writes values, rows, and Unicode text in order" do
     assert capture_io(fn ->
              assert :done ==

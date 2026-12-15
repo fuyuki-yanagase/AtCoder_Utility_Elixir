@@ -1,7 +1,32 @@
 defmodule UtilityElixir.LazySegmentTree do
   # Library URL : https://github.com/fuyuki-yanagase/AtCoder_Utility_Elixir/blob/main/lib/library/lazy_segment_tree.ex
 
-  @moduledoc "点の置換・区間更新・区間集約ができる不変のセグメント木。"
+  @moduledoc """
+  点の置換・区間更新・区間集約ができる不変のセグメント木。
+
+  - `new/4` に葉の値、集約用モノイド、更新用モノイド、`mapping.(更新, 集約値)` を渡す。
+  - 更新の合成は `combine.(新しい更新, 古い更新)` の順。
+  - 区間は 0 始まりの半開区間で、更新関数は新しい木を返す。
+  - 更新の合成が可換なら `update_commutative/4` も使える。
+
+  ## 使用例
+
+  ~~~elixir
+  iex> alias UtilityElixir.{LazySegmentTree, Monoid}
+  iex> sum = Monoid.new({0, 0}, fn {a, n}, {b, m} -> {a + b, n + m} end)
+  iex> add = Monoid.new(0, &Kernel.+/2)
+  iex> mapping = fn delta, {total, count} -> {total + delta * count, count} end
+  iex> tree = LazySegmentTree.new([{2, 1}, {5, 1}, {1, 1}], sum, add, mapping)
+  iex> updated = LazySegmentTree.update(tree, 1, 3, 4)
+  iex> LazySegmentTree.query(updated, 1, 3)
+  {14, 2}
+  iex> updated = LazySegmentTree.set(updated, 2, {7, 1})
+  iex> LazySegmentTree.get(updated, 2)
+  {7, 1}
+  iex> LazySegmentTree.all(tree)
+  {8, 3}
+  ~~~
+  """
 
   alias UtilityElixir.Monoid
 
@@ -19,7 +44,21 @@ defmodule UtilityElixir.LazySegmentTree do
             mapping: (u, v -> v)
           }
 
-  @doc "入力値、集約用・更新用のモノイド、更新を適用する関数から木を作る"
+  @doc """
+  入力値、集約用・更新用のモノイド、更新を適用する関数から木を作る
+
+  ## 使用例
+
+  ~~~elixir
+  iex> alias UtilityElixir.{LazySegmentTree, Monoid}
+  iex> sum = Monoid.new({0, 0}, fn {a, n}, {b, m} -> {a + b, n + m} end)
+  iex> add = Monoid.new(0, &Kernel.+/2)
+  iex> mapping = fn delta, {total, count} -> {total + delta * count, count} end
+  iex> tree = LazySegmentTree.new([{2, 1}, {5, 1}], sum, add, mapping)
+  iex> LazySegmentTree.all(tree)
+  {7, 2}
+  ~~~
+  """
   @spec new([v], Monoid.t(v), Monoid.t(u), (u, v -> v)) :: t(v, u) when v: term(), u: term()
   def new(items, %Monoid{} = values, %Monoid{} = updates, mapping)
       when is_list(items) and is_function(mapping, 2) do

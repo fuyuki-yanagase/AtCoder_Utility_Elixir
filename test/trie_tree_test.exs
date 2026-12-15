@@ -3,6 +3,16 @@ defmodule UtilityElixir.ByteTrieTest do
 
   alias UtilityElixir.ByteTrie, as: Trie
 
+  @spec init_example() :: Trie.t()
+  defp init_example do
+    Trie.new()
+  end
+
+  test "initialization example" do
+    trie = init_example() |> Trie.insert("abc") |> Trie.insert("abd")
+    assert Trie.count_prefix(trie, "ab") == 2
+  end
+
   test "counts duplicates and distinguishes exact words from prefixes" do
     trie = Trie.new() |> Trie.insert("app") |> Trie.insert("apple") |> Trie.insert("app")
 

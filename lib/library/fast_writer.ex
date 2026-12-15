@@ -1,7 +1,33 @@
 defmodule UtilityElixir.FastWriter do
   # Library URL : https://github.com/fuyuki-yanagase/AtCoder_Utility_Elixir/blob/main/lib/library/fast_writer.ex
 
-  @moduledoc "競技プログラミング用の標準出力。出力をまとめ、必要に応じて即時に書き出す。"
+  @moduledoc """
+  標準出力をバッファにまとめて書き出す。
+
+  - `run/1` に処理を渡すと、処理の終了時にバッファを出力する。
+  - 途中で出力するには `flush/0`、各書き込みをその場で出力するには `run(fun, :interactive)` を使う。
+
+  ## 使用例
+
+  ~~~elixir
+  alias UtilityElixir.FastWriter
+  FastWriter.run(fn ->
+    FastWriter.write("sum: ")
+    FastWriter.writeline(42)
+    FastWriter.writelist([1, 2, 3])
+    FastWriter.writelist2([[4, 5], [6, 7]], ",")
+  end)
+  ~~~
+
+  ### 標準出力
+
+  ~~~text
+  sum: 42
+  1 2 3
+  4,5
+  6,7
+  ~~~
+  """
 
   @key {__MODULE__, :output}
   @buffer_size 65536
@@ -9,6 +35,22 @@ defmodule UtilityElixir.FastWriter do
   @type mode() :: :batch | :interactive
   @typep state() :: {non_neg_integer(), [iodata()]} | :interactive | nil
 
+  @doc """
+  `solve` を実行し、出力バッファを書き出して `solve` の戻り値を返す。
+
+  ## 使用例
+
+  ~~~elixir
+  alias UtilityElixir.FastWriter
+  FastWriter.run(fn -> FastWriter.writelist([1, 2, 3]) end)
+  ~~~
+
+  **標準出力**
+
+  ~~~text
+  1 2 3
+  ~~~
+  """
   @spec run((-> result)) :: result when result: var
   @spec run((-> result), mode()) :: result when result: var
   def run(solve, mode \\ :batch) when is_function(solve, 0) and mode in [:batch, :interactive] do

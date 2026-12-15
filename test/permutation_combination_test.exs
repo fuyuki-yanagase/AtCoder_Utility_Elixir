@@ -3,6 +3,17 @@ defmodule UtilityElixir.PermutationCombinationTest do
 
   alias UtilityElixir.PermutationCombination, as: PC
 
+  @spec init_example() :: PC.t()
+  defp init_example do
+    PC.new(10, 998_244_353)
+  end
+
+  test "initialization example" do
+    table = init_example()
+    assert PC.ncr(table, 5, 2) == 10
+    assert PC.npr(table, 5, 2) == 20
+  end
+
   test "precomputed and direct results agree with exact factorials" do
     for {max_n, modulus} <- [{0, 2}, {16, 17}, {4, 25}] do
       table = PC.new(max_n, modulus)

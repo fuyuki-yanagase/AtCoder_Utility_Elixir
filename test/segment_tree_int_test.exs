@@ -6,6 +6,18 @@ defmodule UtilityElixir.SegmentTreeIntTest do
   @min_i64 -9_223_372_036_854_775_808
   @max_i64 9_223_372_036_854_775_807
 
+  @spec init_example() :: SegmentTreeInt.t()
+  defp init_example do
+    min = Monoid.new(@max_i64, &Kernel.min/2)
+    SegmentTreeInt.new([2, 5, 7], min)
+  end
+
+  test "initialization example" do
+    tree = init_example()
+    assert SegmentTreeInt.set(tree, 0, 8) == :ok
+    assert SegmentTreeInt.query(tree, 0, 3) == 5
+  end
+
   test "retains both accumulators when summing half-open ranges" do
     sum = Monoid.new(0, &Kernel.+/2)
 

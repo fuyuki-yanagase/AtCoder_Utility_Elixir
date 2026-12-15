@@ -3,6 +3,17 @@ defmodule UtilityElixir.BinarySearchTest do
 
   alias UtilityElixir.BinarySearch, as: BS
 
+  @spec init_example() :: {tuple(), :array.array(integer())}
+  defp init_example do
+    {{1, 3, 3, 5}, :array.from_list([1, 3, 3, 5])}
+  end
+
+  test "initialization example" do
+    {tuple, array} = init_example()
+    assert BS.lower_bound(tuple, 3) == 1
+    assert BS.upper_bound_array(array, 3) == 3
+  end
+
   test "finds the first equal index and skips absent values" do
     tuple = {1, 3, 3, 5}
     array = :array.from_list([1, 3, 3, 5])
@@ -61,5 +72,28 @@ defmodule UtilityElixir.BinarySearchTest do
         ] do
       assert apply(BS, name, [:array.new(0, fixed: true), 3]) == nil
     end
+  end
+
+  test "first_true finds where a predicate changes from false to true" do
+    assert BS.first_true(-5, 3, &(&1 >= -2)) == -2
+    assert BS.first_true(-5, 3, &(&1 >= 2)) == 2
+    assert BS.first_true(-5, 3, &(&1 >= -5)) == -5
+    assert BS.first_true(-5, 3, &(&1 >= 3)) == nil
+    assert BS.first_true(-1, 0, &(&1 == -1)) == -1
+  end
+
+  test "last_true finds the last index before the predicate turns false" do
+    assert BS.last_true(-5, 3, &(&1 <= -2)) == -2
+    assert BS.last_true(-5, 3, &(&1 <= -5)) == -5
+    assert BS.last_true(-5, 3, &(&1 <= 2)) == 2
+    assert BS.last_true(-5, 3, &(&1 < -5)) == nil
+    assert BS.last_true(-1, 0, &(&1 == -1)) == -1
+  end
+
+  test "empty ranges return nil without calling the predicate" do
+    predicate = fn _ -> flunk("the predicate must not be called for an empty range") end
+
+    assert BS.first_true(-2, -2, predicate) == nil
+    assert BS.last_true(-2, -2, predicate) == nil
   end
 end

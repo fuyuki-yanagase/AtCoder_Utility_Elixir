@@ -2,7 +2,40 @@ unless match?({:module, _}, Code.ensure_compiled(UtilityElixir.FastScanner)) do
   defmodule UtilityElixir.FastScanner do
     # Library URL : https://github.com/fuyuki-yanagase/AtCoder_Utility_Elixir/blob/main/lib/library/fast_scanner.ex
 
-    @moduledoc "競技プログラミング用の高速標準入力。 バッファを自分で読んでintなどを構築"
+    @moduledoc """
+    標準入力から空白区切りの文字列・整数・浮動小数点数を読み取る。
+
+    - 読み取り前に `init(:all)` で入力を一括読み込みする。
+    - 入力を対話的に受け取る場合は `init(:line)` を使う。
+
+    ## 使用例
+
+    ### 標準入力
+
+    ~~~text
+    3 10 -2 5
+    end 1.5
+    ~~~
+
+    ### 読み取り
+
+    ~~~elixir
+    alias UtilityElixir.FastScanner
+    :ok = FastScanner.init(:all)
+    count = FastScanner.readint()
+    IO.inspect(FastScanner.readints(count))
+    IO.inspect(FastScanner.read())
+    IO.inspect(FastScanner.readfloat())
+    ~~~
+
+    ### 実行結果
+
+    ~~~text
+    [10, -2, 5]
+    "end"
+    1.5
+    ~~~
+    """
     @key {__MODULE__, :input}
 
     # 1度に読むバッファサイズ
@@ -12,6 +45,25 @@ unless match?({:module, _}, Code.ensure_compiled(UtilityElixir.FastScanner)) do
     # :line -> 1行ずつ読み込み, インタラクティブ問題
     @typep mode() :: :all | :line
 
+    @doc """
+    入力バッファを初期化する。`:all` は一括読み取り、`:line` は行単位の読み取り。
+
+    ## 使用例
+
+    **標準入力**
+
+    ~~~text
+    3
+    10 -2 5
+    ~~~
+
+    ~~~elixir
+    alias UtilityElixir.FastScanner
+    :ok = FastScanner.init(:line)
+    n = FastScanner.readint()
+    values = FastScanner.readints(n)
+    ~~~
+    """
     @spec init(mode()) :: :ok
     def init(mode) when mode in [:all, :line] do
       buffer = if mode == :all, do: read_all([]), else: ""

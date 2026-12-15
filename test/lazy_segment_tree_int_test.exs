@@ -6,6 +6,17 @@ defmodule UtilityElixir.LazySegmentTreeIntTest do
   @min_i64 -9_223_372_036_854_775_808
   @max_i64 9_223_372_036_854_775_807
 
+  @spec init_example() :: LazySegmentTreeInt.t()
+  defp init_example do
+    LazySegmentTreeInt.new([2, 5, 1, 4], :add, :min)
+  end
+
+  test "initialization example" do
+    tree = init_example()
+    assert LazySegmentTreeInt.update(tree, 1, 3, 10) == :ok
+    assert LazySegmentTreeInt.query(tree, 1, 3) == 11
+  end
+
   test "the six presets agree with direct calculations through overlapping updates" do
     initial = [7, -2, 5, 1, 6]
     updates = [{0, 5, 4}, {0, 4, 7}, {1, 2, -3}, {2, 4, 0}, {1, 5, -1}, {2, 2, 9}]

@@ -3,6 +3,17 @@ defmodule UtilityElixir.FenwickTreeTest do
 
   alias UtilityElixir.FenwickTree, as: FT
 
+  @spec init_example() :: FT.t()
+  defp init_example do
+    FT.new(5)
+  end
+
+  test "initialization example" do
+    tree = init_example()
+    assert FT.add(tree, 1, 4) == :ok
+    assert FT.sum_prefix(tree, 2) == 4
+  end
+
   test "prefix and range sums agree with direct sums after signed point updates" do
     for size <- 0..17 do
       tree = FT.new(size)

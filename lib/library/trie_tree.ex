@@ -1,7 +1,29 @@
 defmodule UtilityElixir.ByteTrie do
   # Library URL : https://github.com/fuyuki-yanagase/AtCoder_Utility_Elixir/blob/main/lib/library/trie_tree.ex
 
-  @moduledoc "バイト列の完全一致と前方一致を数えるTrie木"
+  @moduledoc """
+  バイト列の完全一致と前方一致を数える不変の Trie 木。
+
+  - `new/0` は空の木を作る。
+  - `insert/2` と `remove/2` は新しい木を返し、同じ語を複数回登録した場合は件数を保持する。
+  - `max_lcp_with_other/2` は登録済みの語と他の登録語との最長共通接頭辞をバイト数で返す。
+
+  ## 使用例
+
+  ~~~elixir
+  iex> alias UtilityElixir.ByteTrie, as: Trie
+  iex> trie = Trie.new() |> Trie.insert("abc") |> Trie.insert("abd") |> Trie.insert("abc")
+  iex> Trie.count_word(trie, "abc")
+  2
+  iex> Trie.count_prefix(trie, "ab")
+  3
+  iex> {true, trie} = Trie.remove(trie, "abc")
+  iex> Trie.contains?(trie, "abc")
+  true
+  iex> Trie.max_lcp_with_other(trie, "abc")
+  2
+  ~~~
+  """
 
   @empty_node {0, 0, %{}}
   defstruct root: @empty_node
@@ -10,6 +32,18 @@ defmodule UtilityElixir.ByteTrie do
   @typep trie_node() :: {non_neg_integer(), non_neg_integer(), %{optional(byte()) => trie_node()}}
   @opaque t() :: %__MODULE__{root: trie_node()}
 
+  @doc """
+  空の Trie 木を作る。
+
+  ## 使用例
+
+  ~~~elixir
+  iex> alias UtilityElixir.ByteTrie, as: Trie
+  iex> trie = Trie.new() |> Trie.insert("abc")
+  iex> Trie.count_prefix(trie, "ab")
+  1
+  ~~~
+  """
   @spec new() :: t()
   def new, do: %__MODULE__{}
 

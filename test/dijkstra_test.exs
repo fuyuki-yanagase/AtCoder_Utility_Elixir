@@ -3,6 +3,15 @@ defmodule UtilityElixir.DijkstraTest do
 
   alias UtilityElixir.Dijkstra
 
+  @spec init_example() :: Dijkstra.graph()
+  defp init_example do
+    [[{1, 4}, {2, 9}], [{2, 2}], [], []]
+  end
+
+  test "initialization example" do
+    assert Dijkstra.dijkstra(init_example(), 0) == [0, 4, 6, :infinity]
+  end
+
   test "uses improved distances and marks unreachable vertices" do
     graph = [[{1, 4}, {2, 1}], [{3, 5}], [{1, 2}], [], []]
 

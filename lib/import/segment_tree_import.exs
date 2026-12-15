@@ -2,7 +2,24 @@ unless match?({:module, _}, Code.ensure_compiled(UtilityElixir.Monoid)) do
   defmodule UtilityElixir.Monoid do
     # Library URL : https://github.com/fuyuki-yanagase/AtCoder_Utility_Elixir/blob/main/lib/library/monoid.ex
 
-    @moduledoc "結合律を満たす二項演算, 単位元"
+    @moduledoc """
+    結合律を満たす二項演算と、その左右の単位元をまとめる。
+
+    - `new(identity, combine)` に単位元と2引数の関数を渡す。
+    - セグメント木の集約では `combine.(左, 右)` の順で使うため、左右を交換すると結果が変わる演算も指定できる。
+
+    ## 使用例
+
+    ~~~elixir
+    iex> alias UtilityElixir.Monoid
+    iex> sum = Monoid.new(0, &Kernel.+/2)
+    iex> sum.combine.(sum.identity, 4)
+    4
+    iex> concat = Monoid.new("", &Kernel.<>/2)
+    iex> concat.combine.("ab", "cd")
+    "abcd"
+    ~~~
+    """
 
     @enforce_keys [:identity, :combine]
     defstruct [:identity, :combine]
@@ -12,7 +29,17 @@ unless match?({:module, _}, Code.ensure_compiled(UtilityElixir.Monoid)) do
             combine: (value, value -> value)
           }
 
-    @doc "単位元, 左, 右 の順で値を結合する関数を登録"
+    @doc """
+    単位元, 左, 右 の順で値を結合する関数を登録
+
+    ## 使用例
+
+    ~~~elixir
+    iex> sum = UtilityElixir.Monoid.new(0, &Kernel.+/2)
+    iex> sum.combine.(sum.identity, 4)
+    4
+    ~~~
+    """
     @spec new(value, (value, value -> value)) :: t(value) when value: term()
     def new(identity, combine) when is_function(combine, 2) do
       %__MODULE__{identity: identity, combine: combine}
@@ -24,7 +51,29 @@ unless match?({:module, _}, Code.ensure_compiled(UtilityElixir.SegmentTree)) do
   defmodule UtilityElixir.SegmentTree do
     # Library URL : https://github.com/fuyuki-yanagase/AtCoder_Utility_Elixir/blob/main/lib/library/segment_tree.ex
 
-    @moduledoc "点更新と半開区間の集約をするセグメント木"
+    @moduledoc """
+    点の置換と区間集約ができる不変のセグメント木。
+
+    - `new/2` に、入力値のリストと集約用の `Monoid` を渡す。
+    - `query/3` は 0 始まりの半開区間 `[left, right)` を左から結合し、`set/3` は更新後の木を返す。
+
+    ## 使用例
+
+    ~~~elixir
+    iex> alias UtilityElixir.{Monoid, SegmentTree}
+    iex> sum = Monoid.new(0, &Kernel.+/2)
+    iex> tree = SegmentTree.new([2, 5, 1, 4], sum)
+    iex> SegmentTree.query(tree, 1, 3)
+    6
+    iex> updated = SegmentTree.set(tree, 2, 10)
+    iex> SegmentTree.get(updated, 2)
+    10
+    iex> SegmentTree.all(updated)
+    21
+    iex> SegmentTree.all(tree)
+    12
+    ~~~
+    """
 
     alias UtilityElixir.Monoid
 
@@ -41,7 +90,18 @@ unless match?({:module, _}, Code.ensure_compiled(UtilityElixir.SegmentTree)) do
               monoid: Monoid.t(value)
             }
 
-    @doc "入力順の値とモノイドからセグ木を構築"
+    @doc """
+    入力順の値とモノイドからセグ木を構築
+
+    ## 使用例
+
+    ~~~elixir
+    iex> alias UtilityElixir.{Monoid, SegmentTree}
+    iex> tree = SegmentTree.new([2, 5, 1], Monoid.new(0, &Kernel.+/2))
+    iex> SegmentTree.all(tree)
+    8
+    ~~~
+    """
     @spec new([value], Monoid.t(value)) :: t(value) when value: term()
     def new([], %Monoid{} = monoid) do
       %__MODULE__{root: nil, size: 0, monoid: monoid}
@@ -71,7 +131,18 @@ unless match?({:module, _}, Code.ensure_compiled(UtilityElixir.SegmentTree)) do
       %{tree | root: set_node(root, size, index, value, monoid.combine)}
     end
 
-    @doc "半開区間 `[left, right)` を左から結合、空区間は単位元"
+    @doc """
+    半開区間 `[left, right)` を左から結合、空区間は単位元
+
+    ## 使用例
+
+    ~~~elixir
+    iex> alias UtilityElixir.{Monoid, SegmentTree}
+    iex> tree = SegmentTree.new([2, 5, 1], Monoid.new(0, &Kernel.+/2))
+    iex> SegmentTree.query(tree, 1, 3)
+    6
+    ~~~
+    """
     @spec query(t(value), non_neg_integer(), non_neg_integer()) :: value when value: term()
     def query(%__MODULE__{root: root, size: size, monoid: monoid}, left, right)
         when is_integer(left) and is_integer(right) and 0 <= left and left <= right and

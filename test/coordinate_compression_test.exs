@@ -3,6 +3,17 @@ defmodule UtilityElixir.CoordinateCompressionTest do
 
   alias UtilityElixir.CoordinateCompression, as: CC
 
+  @spec init_example() :: {CC.t(), [non_neg_integer()]}
+  defp init_example do
+    CC.with_indices([50, -10, 50, 20])
+  end
+
+  test "initialization example" do
+    {table, indices} = init_example()
+    assert indices == [2, 0, 2, 1]
+    assert CC.get(table, 2) == 50
+  end
+
   test "compresses signed coordinates and preserves input order in the indices" do
     {table, indices} = CC.with_indices([50, -10, 50, 20])
 

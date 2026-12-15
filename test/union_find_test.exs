@@ -3,6 +3,17 @@ defmodule UtilityElixir.UnionFindTest do
 
   alias UtilityElixir.UnionFind, as: UF
 
+  @spec init_example() :: UF.t()
+  defp init_example do
+    UF.new(4)
+  end
+
+  test "initialization example" do
+    uf = init_example() |> UF.unite(0, 2)
+    assert UF.connected?(uf, 0, 2)
+    assert UF.size(uf, 2) == 2
+  end
+
   test "starts with isolated vertices and accepts zero vertices" do
     assert UF.groups(UF.new(0)) == []
 

@@ -1,7 +1,28 @@
 defmodule UtilityElixir.PriorityQueue do
   # Library URL : https://github.com/fuyuki-yanagase/AtCoder_Utility_Elixir/blob/main/lib/library/priority_queue.ex
 
-  @moduledoc "比較関数で優先順位を指定できる優先度付きキュー"
+  @moduledoc """
+  比較関数で優先順位を指定できる不変の優先度付きキュー。
+
+  - `new/0` と `new_max/0` は大きい値を、`new_min/0` は小さい値を優先する。
+  - `new(compare)` は `compare.(a, b)` が `true` のとき `a` を優先する。
+  - `push/2` と `pop/1` の戻り値から更新後のキューを受け取る。
+
+  ## 使用例
+
+  ~~~elixir
+  iex> alias UtilityElixir.PriorityQueue, as: PQ
+  iex> queue = PQ.new_min() |> PQ.push(8) |> PQ.push(3)
+  iex> PQ.peek(queue)
+  {:ok, 3}
+  iex> {3, queue} = PQ.pop(queue)
+  iex> PQ.len(queue)
+  1
+  iex> jobs = PQ.new(fn {a, _}, {b, _} -> a < b end)
+  iex> PQ.peek(PQ.push(jobs, {2, :task}))
+  {:ok, {2, :task}}
+  ~~~
+  """
 
   @enforce_keys [:compare]
   defstruct [:compare, root: nil, size: 0]
@@ -15,10 +36,34 @@ defmodule UtilityElixir.PriorityQueue do
             size: non_neg_integer()
           }
 
+  @doc """
+  大きい値を優先する空のキューを作る。
+
+  ## 使用例
+
+  ~~~elixir
+  iex> alias UtilityElixir.PriorityQueue, as: PQ
+  iex> queue = PQ.new() |> PQ.push(8) |> PQ.push(3)
+  iex> PQ.peek(queue)
+  {:ok, 8}
+  ~~~
+  """
   @spec new() :: t(term())
   def new, do: new_max()
 
-  @doc "compare.(a,b) == true ならaを優先"
+  @doc """
+  compare.(a,b) == true ならaを優先
+
+  ## 使用例
+
+  ~~~elixir
+  iex> alias UtilityElixir.PriorityQueue, as: PQ
+  iex> queue = PQ.new(fn {a, _}, {b, _} -> a < b end)
+  iex> queue = queue |> PQ.push({2, :second}) |> PQ.push({1, :first})
+  iex> PQ.peek(queue)
+  {:ok, {1, :first}}
+  ~~~
+  """
   @spec new(compare(value)) :: t(value) when value: var
   def new(compare) when is_function(compare, 2), do: %__MODULE__{compare: compare}
 

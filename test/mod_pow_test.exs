@@ -3,6 +3,15 @@ defmodule UtilityElixir.ModPowTest do
 
   alias UtilityElixir.ModPow
 
+  @spec init_example() :: pos_integer()
+  defp init_example do
+    1_000
+  end
+
+  test "initialization example" do
+    assert ModPow.mod_pow(2, 10, init_example()) == 24
+  end
+
   test "mod_pow agrees with integer exponentiation for small inputs" do
     for base <- -12..12, exponent <- 0..12, modulus <- 1..20 do
       expected = Integer.mod(Integer.pow(base, exponent), modulus)

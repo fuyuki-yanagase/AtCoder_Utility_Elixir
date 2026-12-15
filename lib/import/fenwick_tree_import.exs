@@ -2,7 +2,30 @@ unless match?({:module, _}, Code.ensure_compiled(UtilityElixir.FenwickTree)) do
   defmodule UtilityElixir.FenwickTree do
     # Library URL : https://github.com/fuyuki-yanagase/AtCoder_Utility_Elixir/blob/main/lib/library/fenwick_tree.ex
 
-    @moduledoc "整数の点加算と半開区間の区間和を扱う可変 Fenwick Tree。内部の部分和は符号付き64ビットに収まる必要があります。"
+    @moduledoc """
+    整数の点加算と累積和・区間和を扱う可変 Fenwick Tree。
+
+    - `new/1` は指定した要素数を全て 0 で初期化する。
+    - 添字は 0 始まりで、区間は半開区間 `[left, right)`。
+    - `add/3` はその場で更新し、格納する部分和は符号付き64ビットに収める。
+
+    ## 使用例
+
+    ~~~elixir
+    iex> alias UtilityElixir.FenwickTree, as: FT
+    iex> tree = FT.new(5)
+    iex> FT.add(tree, 1, 4)
+    :ok
+    iex> FT.add(tree, 3, 7)
+    :ok
+    iex> FT.get(tree, 1)
+    4
+    iex> FT.sum_prefix(tree, 4)
+    11
+    iex> FT.range_sum(tree, 2, 5)
+    7
+    ~~~
+    """
 
     import Bitwise, only: [band: 2]
 
@@ -14,7 +37,18 @@ unless match?({:module, _}, Code.ensure_compiled(UtilityElixir.FenwickTree)) do
               data: :atomics.atomics_ref()
             }
 
-    @doc "指定した要素数で全要素が0の木を構築"
+    @doc """
+    指定した要素数で全要素が0の木を構築
+
+    ## 使用例
+
+    ~~~elixir
+    iex> alias UtilityElixir.FenwickTree, as: FT
+    iex> tree = FT.new(5)
+    iex> FT.sum_prefix(tree, 5)
+    0
+    ~~~
+    """
     @spec new(non_neg_integer()) :: t()
     def new(size) when is_integer(size) and 0 <= size do
       %__MODULE__{size: size, data: :atomics.new(max(size, 1), signed: true)}
@@ -34,7 +68,20 @@ unless match?({:module, _}, Code.ensure_compiled(UtilityElixir.FenwickTree)) do
       accumulate(data, right, 0)
     end
 
-    @doc "半開区間`[left, right)`の合計"
+    @doc """
+    半開区間`[left, right)`の合計
+
+    ## 使用例
+
+    ~~~elixir
+    iex> alias UtilityElixir.FenwickTree, as: FT
+    iex> tree = FT.new(5)
+    iex> FT.add(tree, 3, 7)
+    :ok
+    iex> FT.range_sum(tree, 2, 5)
+    7
+    ~~~
+    """
     @spec range_sum(t(), non_neg_integer(), non_neg_integer()) :: integer()
     def range_sum(%__MODULE__{size: size} = tree, left, right)
         when is_integer(left) and is_integer(right) and 0 <= left and left <= right and

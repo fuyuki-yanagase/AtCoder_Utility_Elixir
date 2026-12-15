@@ -3,6 +3,15 @@ defmodule UtilityElixir.PrimeFactorizeTest do
 
   alias UtilityElixir.PrimeFactorize, as: PF
 
+  @spec init_example() :: pos_integer()
+  defp init_example do
+    84
+  end
+
+  test "initialization example" do
+    assert PF.prime_factorize(init_example()) == [2, 2, 3, 7]
+  end
+
   test "agrees with trial division on small integers" do
     for n <- -2..1_000 do
       expected = trial_factors(n, 2)

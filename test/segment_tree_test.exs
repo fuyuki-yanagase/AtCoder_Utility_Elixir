@@ -3,6 +3,17 @@ defmodule UtilityElixir.SegmentTreeTest do
 
   alias UtilityElixir.{Monoid, SegmentTree}
 
+  @spec init_example() :: SegmentTree.t(integer())
+  defp init_example do
+    SegmentTree.new([2, 5, 1, 4], Monoid.new(0, &Kernel.+/2))
+  end
+
+  test "initialization example" do
+    tree = init_example()
+    assert SegmentTree.query(tree, 1, 3) == 6
+    assert tree |> SegmentTree.set(2, 10) |> SegmentTree.all() == 21
+  end
+
   test "half-open queries agree with direct sums" do
     sum = Monoid.new(0, &Kernel.+/2)
 

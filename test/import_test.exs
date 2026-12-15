@@ -1,6 +1,21 @@
 defmodule UtilityElixir.ImportTest do
   use ExUnit.Case
 
+  @spec init_example() :: UtilityElixir.PriorityQueue.t(term())
+  defp init_example do
+    path = Path.expand("../lib/import/priority_queue_import.exs", __DIR__)
+    assert Code.ensure_loaded?(UtilityElixir.PriorityQueue)
+    assert Code.compile_file(path) == []
+    UtilityElixir.PriorityQueue.new_min()
+  end
+
+  test "initialization example with a loaded standalone import" do
+    queue = init_example()
+
+    assert queue |> UtilityElixir.PriorityQueue.push(3) |> UtilityElixir.PriorityQueue.peek() ==
+             {:ok, 3}
+  end
+
   test "the standalone copies retain their library modules" do
     modules = [
       {"binary_search", UtilityElixir.BinarySearch},
@@ -18,13 +33,13 @@ defmodule UtilityElixir.ImportTest do
     ]
 
     for {name, module} <- modules do
-      standalone = File.read!(Path.expand("../lib/import/#{name}_import.exs", __DIR__))
+      standalone = read_source!(Path.expand("../lib/import/#{name}_import.exs", __DIR__))
       assert standalone == guarded_source(name, module)
     end
   end
 
   test "the standalone Dijkstra copy includes the namespaced priority queue" do
-    standalone = File.read!(Path.expand("../lib/import/dijkstra_import.exs", __DIR__))
+    standalone = read_source!(Path.expand("../lib/import/dijkstra_import.exs", __DIR__))
 
     queue = guarded_source("priority_queue", UtilityElixir.PriorityQueue)
     solver = guarded_source("dijkstra", UtilityElixir.Dijkstra)
@@ -33,7 +48,7 @@ defmodule UtilityElixir.ImportTest do
 
   test "the standalone coordinate compression copy includes BinarySearch" do
     path = Path.expand("../lib/import/coordinate_compression_import.exs", __DIR__)
-    standalone = File.read!(path)
+    standalone = read_source!(path)
 
     search = guarded_source("binary_search", UtilityElixir.BinarySearch)
     compression = guarded_source("coordinate_compression", UtilityElixir.CoordinateCompression)
@@ -45,7 +60,7 @@ defmodule UtilityElixir.ImportTest do
 
   test "the standalone permutation and combination copy includes ModPow" do
     path = Path.expand("../lib/import/permutation_combination_import.exs", __DIR__)
-    standalone = File.read!(path)
+    standalone = read_source!(path)
 
     mod_pow = guarded_source("mod_pow", UtilityElixir.ModPow)
     combination = guarded_source("permutation_combination", UtilityElixir.PermutationCombination)
@@ -57,7 +72,7 @@ defmodule UtilityElixir.ImportTest do
 
   test "the standalone segment tree copy includes Monoid" do
     path = Path.expand("../lib/import/segment_tree_import.exs", __DIR__)
-    standalone = File.read!(path)
+    standalone = read_source!(path)
 
     monoid = guarded_source("monoid", UtilityElixir.Monoid)
     segment_tree = guarded_source("segment_tree", UtilityElixir.SegmentTree)
@@ -69,7 +84,7 @@ defmodule UtilityElixir.ImportTest do
 
   test "the standalone integer segment tree copy includes Monoid" do
     path = Path.expand("../lib/import/segment_tree_int_import.exs", __DIR__)
-    standalone = File.read!(path)
+    standalone = read_source!(path)
 
     monoid = guarded_source("monoid", UtilityElixir.Monoid)
     segment_tree = guarded_source("segment_tree_int", UtilityElixir.SegmentTreeInt)
@@ -81,7 +96,7 @@ defmodule UtilityElixir.ImportTest do
 
   test "the standalone lazy segment tree copy includes Monoid" do
     path = Path.expand("../lib/import/lazy_segment_tree_import.exs", __DIR__)
-    standalone = File.read!(path)
+    standalone = read_source!(path)
 
     monoid = guarded_source("monoid", UtilityElixir.Monoid)
     lazy_segment_tree = guarded_source("lazy_segment_tree", UtilityElixir.LazySegmentTree)
@@ -93,7 +108,7 @@ defmodule UtilityElixir.ImportTest do
 
   test "the standalone integer lazy segment tree copy includes Monoid" do
     path = Path.expand("../lib/import/lazy_segment_tree_int_import.exs", __DIR__)
-    standalone = File.read!(path)
+    standalone = read_source!(path)
 
     monoid = guarded_source("monoid", UtilityElixir.Monoid)
     segment_tree = guarded_source("lazy_segment_tree_int", UtilityElixir.LazySegmentTreeInt)
@@ -111,12 +126,17 @@ defmodule UtilityElixir.ImportTest do
     assert Code.compile_file(path) == []
   end
 
+  @spec read_source!(Path.t()) :: String.t()
+  defp read_source!(path) do
+    path |> File.read!() |> String.replace("\r\n", "\n")
+  end
+
   @spec guarded_source(String.t(), module()) :: String.t()
   defp guarded_source(name, module) do
     body =
       "../lib/library/#{name}.ex"
       |> Path.expand(__DIR__)
-      |> File.read!()
+      |> read_source!()
       |> String.split("\n")
       |> Enum.map_join("\n", fn
         "" -> ""

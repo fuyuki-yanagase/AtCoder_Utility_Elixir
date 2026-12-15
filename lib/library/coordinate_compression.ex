@@ -1,7 +1,35 @@
 defmodule UtilityElixir.CoordinateCompression do
   # Library URL : https://github.com/fuyuki-yanagase/AtCoder_Utility_Elixir/blob/main/lib/library/coordinate_compression.ex
 
-  @moduledoc "整数の座標を昇順に並べ、重複を除いて 0 始まりの添字に変換"
+  @moduledoc """
+  整数の座標に、昇順で 0 始まりの添字を割り当てる。
+
+  - `new/1` は重複を除いた圧縮表を作る。
+  - 入力順の添字も必要なら `with_indices/1` を使う。
+  - `range/3` は元の半開区間を圧縮後の半開区間に変換する。
+
+  ## 使用例
+
+  ~~~elixir
+  iex> alias UtilityElixir.CoordinateCompression, as: CC
+  iex> table = CC.new([50, -10, 50, 20])
+  iex> {_table, indices} = CC.with_indices([50, -10, 50, 20])
+  iex> indices
+  [2, 0, 2, 1]
+  iex> CC.index(table, 20)
+  1
+  iex> CC.get(table, 2)
+  50
+  iex> CC.size(table)
+  3
+  iex> CC.lower_bound(table, 30)
+  2
+  iex> CC.upper_bound(table, 50)
+  nil
+  iex> CC.range(table, 0, 50)
+  {1, 2}
+  ~~~
+  """
 
   alias UtilityElixir.BinarySearch
 
@@ -13,7 +41,18 @@ defmodule UtilityElixir.CoordinateCompression do
             index_by_value: %{optional(integer()) => non_neg_integer()}
           }
 
-  @doc "座標を昇順に並べ、重複を取り除いて座標圧縮表を構築"
+  @doc """
+  座標を昇順に並べ、重複を取り除いて座標圧縮表を構築
+
+  ## 使用例
+
+  ~~~elixir
+  iex> alias UtilityElixir.CoordinateCompression, as: CC
+  iex> table = CC.new([50, -10, 50, 20])
+  iex> CC.index(table, 20)
+  1
+  ~~~
+  """
   @spec new([integer()]) :: t()
   def new(values) when is_list(values) do
     unique = values |> Enum.sort() |> Enum.dedup()
@@ -61,7 +100,18 @@ defmodule UtilityElixir.CoordinateCompression do
     BinarySearch.upper_bound(values, value)
   end
 
-  @doc "座標の半開区間 `[left, right)` を添え字の半開区間 `{first, last_exclusive}` に変換"
+  @doc """
+  座標の半開区間 `[left, right)` を添え字の半開区間 `{first, last_exclusive}` に変換
+
+  ## 使用例
+
+  ~~~elixir
+  iex> alias UtilityElixir.CoordinateCompression, as: CC
+  iex> table = CC.new([50, -10, 20])
+  iex> CC.range(table, 0, 50)
+  {1, 2}
+  ~~~
+  """
   @spec range(t(), integer(), integer()) :: {non_neg_integer(), non_neg_integer()}
   def range(table, left, right) when is_integer(left) and is_integer(right) and left <= right do
     count = size(table)

@@ -2,6 +2,44 @@ unless match?({:module, _}, Code.ensure_compiled(UtilityElixir.ModPow)) do
   defmodule UtilityElixir.ModPow do
     # Library URL : https://github.com/fuyuki-yanagase/AtCoder_Utility_Elixir/blob/main/lib/library/mod_pow.ex
 
+    @moduledoc """
+    整数のまま使える剰余演算。
+
+    - 各関数に法を渡す。
+    - `mod_inv/2` と `mod_div/3` は逆元を求められない場合に `nil` を返す。
+    - `mod_div_prime/3` には素数の法を渡す。
+
+    ## 使用例
+
+    ~~~elixir
+    iex> alias UtilityElixir.ModPow
+    iex> ModPow.mod_normalize(-3, 7)
+    4
+    iex> ModPow.mod_mul(-2, 3, 7)
+    1
+    iex> ModPow.mod_pow(2, 10, 1_000)
+    24
+    iex> ModPow.mod_inv(3, 8)
+    3
+    iex> ModPow.mod_div(5, 3, 8)
+    7
+    iex> ModPow.mod_div(5, 2, 8)
+    nil
+    iex> ModPow.mod_div_prime(10, 2, 11)
+    5
+    ~~~
+    """
+
+    @doc """
+    累乗の剰余を返す。指数は `0` 以上、法は正の整数。
+
+    ## 使用例
+
+    ~~~elixir
+    iex> UtilityElixir.ModPow.mod_pow(2, 10, 1_000)
+    24
+    ~~~
+    """
     @spec mod_pow(integer(), non_neg_integer(), pos_integer()) :: non_neg_integer()
     def mod_pow(base, exponent, modulus)
         when is_integer(base) and is_integer(exponent) and exponent >= 0 and
@@ -11,6 +49,18 @@ unless match?({:module, _}, Code.ensure_compiled(UtilityElixir.ModPow)) do
       pow_loop(base, exponent, modulus, result)
     end
 
+    @doc """
+    逆元を返す。逆元が求められなければ `nil`。
+
+    ## 使用例
+
+    ~~~elixir
+    iex> UtilityElixir.ModPow.mod_inv(3, 8)
+    3
+    iex> UtilityElixir.ModPow.mod_inv(2, 8)
+    nil
+    ~~~
+    """
     @spec mod_inv(integer(), pos_integer()) :: non_neg_integer() | nil
     def mod_inv(value, 1) when is_integer(value), do: nil
 
@@ -22,6 +72,16 @@ unless match?({:module, _}, Code.ensure_compiled(UtilityElixir.ModPow)) do
       end
     end
 
+    @doc """
+    分母の逆元を掛けた剰余を返す。逆元が求められなければ `nil`。
+
+    ## 使用例
+
+    ~~~elixir
+    iex> UtilityElixir.ModPow.mod_div(5, 3, 8)
+    7
+    ~~~
+    """
     @spec mod_div(integer(), integer(), pos_integer()) :: non_neg_integer() | nil
     def mod_div(numerator, denominator, modulus)
         when is_integer(numerator) and is_integer(denominator) and

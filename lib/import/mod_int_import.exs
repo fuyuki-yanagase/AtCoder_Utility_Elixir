@@ -2,7 +2,33 @@ unless match?({:module, _}, Code.ensure_compiled(UtilityElixir.ModInt)) do
   defmodule UtilityElixir.ModInt do
     # Library URL : https://github.com/fuyuki-yanagase/AtCoder_Utility_Elixir/blob/main/lib/library/mod_int.ex
 
-    @moduledoc "法を指定して計算する整数"
+    @moduledoc """
+    法と値をまとめて持つ剰余演算用の整数。
+
+    - `new(value, modulus)` の法は `2` 以上。
+    - 二項演算には同じ法の値を渡し、整数の結果は `val/1` で取り出す。
+    - 逆元の有無を調べるには `checked_inv/1` を使う。
+
+    ## 使用例
+
+    ~~~elixir
+    iex> alias UtilityElixir.ModInt
+    iex> a = ModInt.new(-2, 7)
+    iex> b = ModInt.new(3, 7)
+    iex> ModInt.val(a)
+    5
+    iex> ModInt.val(ModInt.add(a, b))
+    1
+    iex> ModInt.val(ModInt.mul(a, b))
+    1
+    iex> ModInt.val(ModInt.pow(b, 2))
+    2
+    iex> ModInt.val(ModInt.div(a, b))
+    4
+    iex> ModInt.checked_inv(ModInt.new(2, 8))
+    nil
+    ~~~
+    """
 
     import Kernel, except: [div: 2]
 
@@ -14,6 +40,16 @@ unless match?({:module, _}, Code.ensure_compiled(UtilityElixir.ModInt)) do
               modulus: pos_integer()
             }
 
+    @doc """
+    整数を正規化して、指定した法で計算する値を作る。法は `2` 以上。
+
+    ## 使用例
+
+    ~~~elixir
+    iex> UtilityElixir.ModInt.new(-2, 7) |> UtilityElixir.ModInt.val()
+    5
+    ~~~
+    """
     @spec new(integer(), pos_integer()) :: t()
     def new(value, modulus) when is_integer(value) and is_integer(modulus) and modulus >= 2 do
       %__MODULE__{value: Integer.mod(value, modulus), modulus: modulus}

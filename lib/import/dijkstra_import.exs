@@ -2,7 +2,28 @@ unless match?({:module, _}, Code.ensure_compiled(UtilityElixir.PriorityQueue)) d
   defmodule UtilityElixir.PriorityQueue do
     # Library URL : https://github.com/fuyuki-yanagase/AtCoder_Utility_Elixir/blob/main/lib/library/priority_queue.ex
 
-    @moduledoc "比較関数で優先順位を指定できる優先度付きキュー"
+    @moduledoc """
+    比較関数で優先順位を指定できる不変の優先度付きキュー。
+
+    - `new/0` と `new_max/0` は大きい値を、`new_min/0` は小さい値を優先する。
+    - `new(compare)` は `compare.(a, b)` が `true` のとき `a` を優先する。
+    - `push/2` と `pop/1` の戻り値から更新後のキューを受け取る。
+
+    ## 使用例
+
+    ~~~elixir
+    iex> alias UtilityElixir.PriorityQueue, as: PQ
+    iex> queue = PQ.new_min() |> PQ.push(8) |> PQ.push(3)
+    iex> PQ.peek(queue)
+    {:ok, 3}
+    iex> {3, queue} = PQ.pop(queue)
+    iex> PQ.len(queue)
+    1
+    iex> jobs = PQ.new(fn {a, _}, {b, _} -> a < b end)
+    iex> PQ.peek(PQ.push(jobs, {2, :task}))
+    {:ok, {2, :task}}
+    ~~~
+    """
 
     @enforce_keys [:compare]
     defstruct [:compare, root: nil, size: 0]
@@ -16,10 +37,34 @@ unless match?({:module, _}, Code.ensure_compiled(UtilityElixir.PriorityQueue)) d
               size: non_neg_integer()
             }
 
+    @doc """
+    大きい値を優先する空のキューを作る。
+
+    ## 使用例
+
+    ~~~elixir
+    iex> alias UtilityElixir.PriorityQueue, as: PQ
+    iex> queue = PQ.new() |> PQ.push(8) |> PQ.push(3)
+    iex> PQ.peek(queue)
+    {:ok, 8}
+    ~~~
+    """
     @spec new() :: t(term())
     def new, do: new_max()
 
-    @doc "compare.(a,b) == true ならaを優先"
+    @doc """
+    compare.(a,b) == true ならaを優先
+
+    ## 使用例
+
+    ~~~elixir
+    iex> alias UtilityElixir.PriorityQueue, as: PQ
+    iex> queue = PQ.new(fn {a, _}, {b, _} -> a < b end)
+    iex> queue = queue |> PQ.push({2, :second}) |> PQ.push({1, :first})
+    iex> PQ.peek(queue)
+    {:ok, {1, :first}}
+    ~~~
+    """
     @spec new(compare(value)) :: t(value) when value: var
     def new(compare) when is_function(compare, 2), do: %__MODULE__{compare: compare}
 
@@ -91,7 +136,21 @@ unless match?({:module, _}, Code.ensure_compiled(UtilityElixir.Dijkstra)) do
   defmodule UtilityElixir.Dijkstra do
     # Library URL : https://github.com/fuyuki-yanagase/AtCoder_Utility_Elixir/blob/main/lib/library/dijkstra.ex
 
-    @moduledoc "重みが0以上のグラフの最短距離を求める"
+    @moduledoc """
+    非負の辺重みを持つグラフで、始点から各頂点への最短距離を求める。
+
+    - グラフは頂点番号順の隣接リストで、各辺を `{行き先, 重み}` として渡す。
+    - 頂点番号は 0 始まりで、到達できない頂点の距離は `:infinity`。
+
+    ## 使用例
+
+    ~~~elixir
+    iex> alias UtilityElixir.Dijkstra
+    iex> graph = [[{1, 4}, {2, 9}], [{2, 2}], [], []]
+    iex> Dijkstra.dijkstra(graph, 0)
+    [0, 4, 6, :infinity]
+    ~~~
+    """
 
     alias UtilityElixir.PriorityQueue, as: PQ
 
@@ -104,7 +163,17 @@ unless match?({:module, _}, Code.ensure_compiled(UtilityElixir.Dijkstra)) do
     @typep queue() :: PQ.t({cost(), vertex()})
     @typep state() :: {distances(), queue()}
 
-    @doc "頂点番号は0-indexed, 到達不能なら :infinity"
+    @doc """
+    頂点番号は0-indexed, 到達不能なら :infinity
+
+    ## 使用例
+
+    ~~~elixir
+    iex> graph = [[{1, 4}, {2, 9}], [{2, 2}], [], []]
+    iex> UtilityElixir.Dijkstra.dijkstra(graph, 0)
+    [0, 4, 6, :infinity]
+    ~~~
+    """
     @spec dijkstra(graph(), vertex()) :: [distance()]
     def dijkstra(graph, start) do
       graph = List.to_tuple(graph)

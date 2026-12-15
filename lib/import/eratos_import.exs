@@ -2,7 +2,22 @@ unless match?({:module, _}, Code.ensure_compiled(UtilityElixir.Eratos)) do
   defmodule UtilityElixir.Eratos do
     # Library URL : https://github.com/fuyuki-yanagase/AtCoder_Utility_Elixir/blob/main/lib/library/eratos.ex
 
-    @moduledoc "奇数だけをビットで保持する区間ふるい"
+    @moduledoc """
+    指定した整数以下の素数を昇順で列挙する区間ふるい。
+
+    - `eratos/1` に上限を渡す。
+    - 上限が素数なら結果に含まれ、上限が `2` 未満なら空のリストを返す。
+
+    ## 使用例
+
+    ~~~elixir
+    iex> alias UtilityElixir.Eratos
+    iex> Eratos.eratos(11)
+    [2, 3, 5, 7, 11]
+    iex> Eratos.eratos(1)
+    []
+    ~~~
+    """
 
     import Bitwise
 
@@ -37,7 +52,16 @@ unless match?({:module, _}, Code.ensure_compiled(UtilityElixir.Eratos)) do
 
     @typep next_multiples() :: [{pos_integer(), non_neg_integer()}]
 
-    @doc "n 以下の素数を昇順で返す。"
+    @doc """
+    n 以下の素数を昇順で返す。
+
+    ## 使用例
+
+    ~~~elixir
+    iex> UtilityElixir.Eratos.eratos(11)
+    [2, 3, 5, 7, 11]
+    ~~~
+    """
     @spec eratos(integer()) :: [pos_integer()]
     def eratos(n) when is_integer(n) and n < 2, do: []
     def eratos(2), do: [2]

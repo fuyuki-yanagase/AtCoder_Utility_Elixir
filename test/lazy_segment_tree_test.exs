@@ -3,6 +3,20 @@ defmodule UtilityElixir.LazySegmentTreeTest do
 
   alias UtilityElixir.{LazySegmentTree, Monoid}
 
+  @spec init_example() :: LazySegmentTree.t({integer(), non_neg_integer()}, integer())
+  defp init_example do
+    sum = Monoid.new({0, 0}, fn {a, n}, {b, m} -> {a + b, n + m} end)
+    add = Monoid.new(0, &Kernel.+/2)
+    mapping = fn delta, {total, count} -> {total + delta * count, count} end
+    LazySegmentTree.new([{2, 1}, {5, 1}, {1, 1}], sum, add, mapping)
+  end
+
+  test "initialization example" do
+    tree = init_example()
+    updated = LazySegmentTree.update(tree, 1, 3, 4)
+    assert LazySegmentTree.query(updated, 1, 3) == {14, 2}
+  end
+
   test "sets the correct leaf in the right subtree after a pending update" do
     add = Monoid.new(0, &Kernel.+/2)
     mapping = fn delta, {sum, count} -> {sum + delta * count, count} end

@@ -1,7 +1,21 @@
 defmodule UtilityElixir.Dijkstra do
   # Library URL : https://github.com/fuyuki-yanagase/AtCoder_Utility_Elixir/blob/main/lib/library/dijkstra.ex
 
-  @moduledoc "重みが0以上のグラフの最短距離を求める"
+  @moduledoc """
+  非負の辺重みを持つグラフで、始点から各頂点への最短距離を求める。
+
+  - グラフは頂点番号順の隣接リストで、各辺を `{行き先, 重み}` として渡す。
+  - 頂点番号は 0 始まりで、到達できない頂点の距離は `:infinity`。
+
+  ## 使用例
+
+  ~~~elixir
+  iex> alias UtilityElixir.Dijkstra
+  iex> graph = [[{1, 4}, {2, 9}], [{2, 2}], [], []]
+  iex> Dijkstra.dijkstra(graph, 0)
+  [0, 4, 6, :infinity]
+  ~~~
+  """
 
   alias UtilityElixir.PriorityQueue, as: PQ
 
@@ -14,7 +28,17 @@ defmodule UtilityElixir.Dijkstra do
   @typep queue() :: PQ.t({cost(), vertex()})
   @typep state() :: {distances(), queue()}
 
-  @doc "頂点番号は0-indexed, 到達不能なら :infinity"
+  @doc """
+  頂点番号は0-indexed, 到達不能なら :infinity
+
+  ## 使用例
+
+  ~~~elixir
+  iex> graph = [[{1, 4}, {2, 9}], [{2, 2}], [], []]
+  iex> UtilityElixir.Dijkstra.dijkstra(graph, 0)
+  [0, 4, 6, :infinity]
+  ~~~
+  """
   @spec dijkstra(graph(), vertex()) :: [distance()]
   def dijkstra(graph, start) do
     graph = List.to_tuple(graph)

@@ -1,6 +1,30 @@
 defmodule UtilityElixir.PermutationCombination do
   # Library URL : https://github.com/fuyuki-yanagase/AtCoder_Utility_Elixir/blob/main/lib/library/permutation_combination.ex
 
+  @moduledoc """
+  指定した法で組み合わせ `nCr` と順列 `nPr` を計算する。
+
+  - `new(max_n, modulus)` は `max_n` までの階乗と逆階乗を前計算する。
+  - 素数の法で `max_n < modulus` なら構築できる。
+  - 前計算を使わない場合は `ncr_direct/3` と `npr_direct/3` を使う。
+  - 直接版の組み合わせで分母の逆元がなければ `nil` を返す。
+
+  ## 使用例
+
+  ~~~elixir
+  iex> alias UtilityElixir.PermutationCombination, as: PC
+  iex> table = PC.new(10, 998_244_353)
+  iex> PC.ncr(table, 5, 2)
+  10
+  iex> PC.npr(table, 5, 2)
+  20
+  iex> PC.ncr_direct(5, 2, 998_244_353)
+  10
+  iex> PC.npr_direct(5, 2, 998_244_353)
+  20
+  ~~~
+  """
+
   alias UtilityElixir.ModPow
 
   @enforce_keys [:modulus, :fact, :inv_fact]
@@ -12,6 +36,18 @@ defmodule UtilityElixir.PermutationCombination do
             inv_fact: tuple()
           }
 
+  @doc """
+  指定した法で `max_n` までの階乗と逆階乗を前計算する。
+
+  ## 使用例
+
+  ~~~elixir
+  iex> alias UtilityElixir.PermutationCombination, as: PC
+  iex> table = PC.new(10, 998_244_353)
+  iex> PC.ncr(table, 5, 2)
+  10
+  ~~~
+  """
   @spec new(non_neg_integer(), pos_integer()) :: t()
   def new(max_n, modulus)
       when is_integer(max_n) and max_n >= 0 and is_integer(modulus) and modulus > 1 and
@@ -67,6 +103,18 @@ defmodule UtilityElixir.PermutationCombination do
     end
   end
 
+  @doc """
+  前計算した表から `nPr` を求める。
+
+  ## 使用例
+
+  ~~~elixir
+  iex> alias UtilityElixir.PermutationCombination, as: PC
+  iex> table = PC.new(10, 998_244_353)
+  iex> PC.npr(table, 5, 2)
+  20
+  ~~~
+  """
   @spec npr(t(), non_neg_integer(), integer()) :: non_neg_integer()
   def npr(%__MODULE__{modulus: modulus, fact: fact, inv_fact: inv_fact}, n, r)
       when is_integer(n) and 0 <= n and is_integer(r) do

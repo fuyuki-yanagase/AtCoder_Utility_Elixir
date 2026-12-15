@@ -3,6 +3,15 @@ defmodule UtilityElixir.EratosTest do
 
   alias UtilityElixir.Eratos
 
+  @spec init_example() :: pos_integer()
+  defp init_example do
+    11
+  end
+
+  test "initialization example" do
+    assert Eratos.eratos(init_example()) == [2, 3, 5, 7, 11]
+  end
+
   test "handles limits around the first primes" do
     for n <- [-10, 0, 1] do
       assert Eratos.eratos(n) == []

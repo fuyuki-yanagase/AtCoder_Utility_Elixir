@@ -2,7 +2,24 @@ unless match?({:module, _}, Code.ensure_compiled(UtilityElixir.Monoid)) do
   defmodule UtilityElixir.Monoid do
     # Library URL : https://github.com/fuyuki-yanagase/AtCoder_Utility_Elixir/blob/main/lib/library/monoid.ex
 
-    @moduledoc "結合律を満たす二項演算, 単位元"
+    @moduledoc """
+    結合律を満たす二項演算と、その左右の単位元をまとめる。
+
+    - `new(identity, combine)` に単位元と2引数の関数を渡す。
+    - セグメント木の集約では `combine.(左, 右)` の順で使うため、左右を交換すると結果が変わる演算も指定できる。
+
+    ## 使用例
+
+    ~~~elixir
+    iex> alias UtilityElixir.Monoid
+    iex> sum = Monoid.new(0, &Kernel.+/2)
+    iex> sum.combine.(sum.identity, 4)
+    4
+    iex> concat = Monoid.new("", &Kernel.<>/2)
+    iex> concat.combine.("ab", "cd")
+    "abcd"
+    ~~~
+    """
 
     @enforce_keys [:identity, :combine]
     defstruct [:identity, :combine]
@@ -12,7 +29,17 @@ unless match?({:module, _}, Code.ensure_compiled(UtilityElixir.Monoid)) do
             combine: (value, value -> value)
           }
 
-    @doc "単位元, 左, 右 の順で値を結合する関数を登録"
+    @doc """
+    単位元, 左, 右 の順で値を結合する関数を登録
+
+    ## 使用例
+
+    ~~~elixir
+    iex> sum = UtilityElixir.Monoid.new(0, &Kernel.+/2)
+    iex> sum.combine.(sum.identity, 4)
+    4
+    ~~~
+    """
     @spec new(value, (value, value -> value)) :: t(value) when value: term()
     def new(identity, combine) when is_function(combine, 2) do
       %__MODULE__{identity: identity, combine: combine}
@@ -24,7 +51,60 @@ unless match?({:module, _}, Code.ensure_compiled(UtilityElixir.LazySegmentTreeIn
   defmodule UtilityElixir.LazySegmentTreeInt do
     # Library URL : https://github.com/fuyuki-yanagase/AtCoder_Utility_Elixir/blob/main/lib/library/lazy_segment_tree_int.ex
 
-    @moduledoc "1プロセスで操作する可変遅延セグメント木。値・集約値・保留中の更新は符号付き64ビットに収まる必要がある。"
+    @moduledoc """
+    1プロセスで操作する可変遅延セグメント木。値・集約値・保留中の更新は符号付き64ビットに収める。
+
+    - `new/3` は更新に `:add`（加算）か `:assign`（代入）、集約に `:min`・`:max`・`:sum` を受け取る。
+    - `update/4` は選んだ更新を 0 始まりの半開区間に適用し、`set/3` は1要素を置き換える。
+    - 区間加算・最小値には `update_add_min/4` も使える。
+    - 独自の演算には `new/4` に集約用モノイド、更新用モノイド、`mapping.(更新, 集約値, 区間長)` を渡す。
+    - 更新の合成は `combine.(新しい更新, 古い更新)` の順。
+
+    ## 使用例
+
+    ### 区間加算と最小値
+
+    ~~~elixir
+    iex> alias UtilityElixir.LazySegmentTreeInt
+    iex> tree = LazySegmentTreeInt.new([2, 5, 1, 4], :add, :min)
+    iex> LazySegmentTreeInt.update(tree, 1, 3, 10)
+    :ok
+    iex> LazySegmentTreeInt.query(tree, 1, 3)
+    11
+    iex> LazySegmentTreeInt.set(tree, 2, 3)
+    :ok
+    iex> LazySegmentTreeInt.get(tree, 2)
+    3
+    iex> LazySegmentTreeInt.update_add_min(tree, 2, 4, -1)
+    :ok
+    iex> LazySegmentTreeInt.query(tree, 2, 4)
+    2
+    ~~~
+
+    ### 区間代入と区間和
+
+    ~~~elixir
+    iex> alias UtilityElixir.LazySegmentTreeInt
+    iex> assigned = LazySegmentTreeInt.new([2, 5, 1, 4], :assign, :sum)
+    iex> LazySegmentTreeInt.update(assigned, 1, 3, 7)
+    :ok
+    iex> LazySegmentTreeInt.all(assigned)
+    20
+    ~~~
+
+    ### モノイドを直接指定
+
+    ~~~elixir
+    iex> alias UtilityElixir.{LazySegmentTreeInt, Monoid}
+    iex> sum = Monoid.new(0, &Kernel.+/2)
+    iex> mapping = fn delta, total, width -> total + delta * width end
+    iex> custom = LazySegmentTreeInt.new([2, 5], sum, sum, mapping)
+    iex> LazySegmentTreeInt.update(custom, 0, 2, 3)
+    :ok
+    iex> LazySegmentTreeInt.all(custom)
+    13
+    ~~~
+    """
 
     alias UtilityElixir.Monoid
 
@@ -61,7 +141,23 @@ unless match?({:module, _}, Code.ensure_compiled(UtilityElixir.LazySegmentTreeIn
     @compile {:inline,
               combine_preset: 3, uniform_aggregate: 3, add_to_aggregate: 3, pending_action: 2}
 
-    @doc "区間加算 `:add` または区間代入 `:assign` と、集約 `:min`・`:max`・`:sum` を指定して木を作る。"
+    @doc """
+    区間加算 `:add` または区間代入 `:assign` と、集約 `:min`・`:max`・`:sum` を指定して木を作る。
+
+    ## 使用例
+
+    ~~~elixir
+    iex> alias UtilityElixir.LazySegmentTreeInt, as: Tree
+    iex> tree = Tree.new([2, 5, 1], :add, :min)
+    iex> Tree.all(tree)
+    1
+
+    iex> alias UtilityElixir.LazySegmentTreeInt, as: Tree
+    iex> tree = Tree.new([2, 5, 1], :assign, :sum)
+    iex> Tree.all(tree)
+    8
+    ~~~
+    """
     @spec new([integer()], :add | :assign, aggregation()) :: t()
     def new(items, :add, aggregation) when is_list(items) and aggregation in [:min, :max, :sum] do
       mapping = fn delta, value, width -> value + uniform_aggregate(aggregation, delta, width) end
@@ -81,7 +177,20 @@ unless match?({:module, _}, Code.ensure_compiled(UtilityElixir.LazySegmentTreeIn
       build(items, value_monoid(aggregation), nil, mapping, {:assign, aggregation})
     end
 
-    @doc "入力値、集約用・更新用モノイド、更新を適用する関数から木を作る。"
+    @doc """
+    入力値、集約用・更新用モノイド、更新を適用する関数から木を作る。
+
+    ## 使用例
+
+    ~~~elixir
+    iex> alias UtilityElixir.{LazySegmentTreeInt, Monoid}
+    iex> sum = Monoid.new(0, &Kernel.+/2)
+    iex> mapping = fn delta, total, width -> total + delta * width end
+    iex> tree = LazySegmentTreeInt.new([2, 5], sum, sum, mapping)
+    iex> LazySegmentTreeInt.all(tree)
+    7
+    ~~~
+    """
     @spec new([integer()], Monoid.t(integer()), Monoid.t(integer()), mapping()) :: t()
     def new(items, %Monoid{} = values, %Monoid{} = updates, mapping)
         when is_list(items) and is_function(mapping, 3) do
@@ -105,7 +214,20 @@ unless match?({:module, _}, Code.ensure_compiled(UtilityElixir.LazySegmentTreeIn
       set_node(tree, 1, tree.base, index, value)
     end
 
-    @doc "半開区間 `[left, right)` に構築時に指定した更新を適用し、`:ok` を返す。"
+    @doc """
+    半開区間 `[left, right)` に構築時に指定した更新を適用し、`:ok` を返す。
+
+    ## 使用例
+
+    ~~~elixir
+    iex> alias UtilityElixir.LazySegmentTreeInt, as: Tree
+    iex> tree = Tree.new([2, 5, 1], :assign, :sum)
+    iex> Tree.update(tree, 1, 3, 4)
+    :ok
+    iex> Tree.all(tree)
+    10
+    ~~~
+    """
     @spec update(t(), non_neg_integer(), non_neg_integer(), integer()) :: :ok
     def update(%__MODULE__{size: size}, left, left, action)
         when is_integer(left) and 0 <= left and left <= size and is_integer(action), do: :ok
@@ -126,7 +248,20 @@ unless match?({:module, _}, Code.ensure_compiled(UtilityElixir.LazySegmentTreeIn
       end
     end
 
-    @doc "区間加算・最小値の木を高速に更新する。`new/4` で作る場合も同じ演算と更新単位元 `0` を使う。"
+    @doc """
+    区間加算・最小値の木を高速に更新する。`new/4` で作る場合も同じ演算と更新単位元 `0` を使う。
+
+    ## 使用例
+
+    ~~~elixir
+    iex> alias UtilityElixir.LazySegmentTreeInt, as: Tree
+    iex> tree = Tree.new([2, 5, 1], :add, :min)
+    iex> Tree.update_add_min(tree, 1, 3, 10)
+    :ok
+    iex> Tree.query(tree, 1, 3)
+    11
+    ~~~
+    """
     @spec update_add_min(t(), non_neg_integer(), non_neg_integer(), integer()) :: :ok
     def update_add_min(
           %__MODULE__{size: size, preset: preset, updates: %Monoid{identity: 0}} = tree,
@@ -143,7 +278,20 @@ unless match?({:module, _}, Code.ensure_compiled(UtilityElixir.LazySegmentTreeIn
       :ok
     end
 
-    @doc "半開区間 `[left, right)` の集約値を返す。空区間なら単位元を返す。"
+    @doc """
+    半開区間 `[left, right)` の集約値を返す。空区間なら単位元を返す。
+
+    ## 使用例
+
+    ~~~elixir
+    iex> alias UtilityElixir.LazySegmentTreeInt, as: Tree
+    iex> tree = Tree.new([2, 5, 1, 4], :add, :min)
+    iex> Tree.update(tree, 1, 3, 10)
+    :ok
+    iex> Tree.query(tree, 1, 3)
+    11
+    ~~~
+    """
     @spec query(t(), non_neg_integer(), non_neg_integer()) :: integer()
     def query(%__MODULE__{size: size} = tree, left, right)
         when is_integer(left) and is_integer(right) and 0 <= left and left <= right and

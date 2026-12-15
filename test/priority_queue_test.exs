@@ -3,6 +3,16 @@ defmodule UtilityElixir.PriorityQueueTest do
 
   alias UtilityElixir.PriorityQueue
 
+  @spec init_example() :: PriorityQueue.t(term())
+  defp init_example do
+    PriorityQueue.new_min()
+  end
+
+  test "initialization example" do
+    queue = init_example() |> PriorityQueue.push(8) |> PriorityQueue.push(3)
+    assert PriorityQueue.peek(queue) == {:ok, 3}
+  end
+
   test "handles an empty queue and distinguishes nil from an empty result" do
     empty = PriorityQueue.new_min()
     assert PriorityQueue.empty?(empty)

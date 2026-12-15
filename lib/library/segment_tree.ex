@@ -1,7 +1,29 @@
 defmodule UtilityElixir.SegmentTree do
   # Library URL : https://github.com/fuyuki-yanagase/AtCoder_Utility_Elixir/blob/main/lib/library/segment_tree.ex
 
-  @moduledoc "点更新と半開区間の集約をするセグメント木"
+  @moduledoc """
+  点の置換と区間集約ができる不変のセグメント木。
+
+  - `new/2` に、入力値のリストと集約用の `Monoid` を渡す。
+  - `query/3` は 0 始まりの半開区間 `[left, right)` を左から結合し、`set/3` は更新後の木を返す。
+
+  ## 使用例
+
+  ~~~elixir
+  iex> alias UtilityElixir.{Monoid, SegmentTree}
+  iex> sum = Monoid.new(0, &Kernel.+/2)
+  iex> tree = SegmentTree.new([2, 5, 1, 4], sum)
+  iex> SegmentTree.query(tree, 1, 3)
+  6
+  iex> updated = SegmentTree.set(tree, 2, 10)
+  iex> SegmentTree.get(updated, 2)
+  10
+  iex> SegmentTree.all(updated)
+  21
+  iex> SegmentTree.all(tree)
+  12
+  ~~~
+  """
 
   alias UtilityElixir.Monoid
 
@@ -17,7 +39,18 @@ defmodule UtilityElixir.SegmentTree do
             monoid: Monoid.t(value)
           }
 
-  @doc "入力順の値とモノイドからセグ木を構築"
+  @doc """
+  入力順の値とモノイドからセグ木を構築
+
+  ## 使用例
+
+  ~~~elixir
+  iex> alias UtilityElixir.{Monoid, SegmentTree}
+  iex> tree = SegmentTree.new([2, 5, 1], Monoid.new(0, &Kernel.+/2))
+  iex> SegmentTree.all(tree)
+  8
+  ~~~
+  """
   @spec new([value], Monoid.t(value)) :: t(value) when value: term()
   def new([], %Monoid{} = monoid) do
     %__MODULE__{root: nil, size: 0, monoid: monoid}
@@ -47,7 +80,18 @@ defmodule UtilityElixir.SegmentTree do
     %{tree | root: set_node(root, size, index, value, monoid.combine)}
   end
 
-  @doc "半開区間 `[left, right)` を左から結合、空区間は単位元"
+  @doc """
+  半開区間 `[left, right)` を左から結合、空区間は単位元
+
+  ## 使用例
+
+  ~~~elixir
+  iex> alias UtilityElixir.{Monoid, SegmentTree}
+  iex> tree = SegmentTree.new([2, 5, 1], Monoid.new(0, &Kernel.+/2))
+  iex> SegmentTree.query(tree, 1, 3)
+  6
+  ~~~
+  """
   @spec query(t(value), non_neg_integer(), non_neg_integer()) :: value when value: term()
   def query(%__MODULE__{root: root, size: size, monoid: monoid}, left, right)
       when is_integer(left) and is_integer(right) and 0 <= left and left <= right and
