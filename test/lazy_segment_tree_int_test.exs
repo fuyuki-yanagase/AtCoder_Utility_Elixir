@@ -3,6 +3,88 @@ defmodule UtilityElixir.LazySegmentTreeIntTest do
 
   alias UtilityElixir.{LazySegmentTreeInt, Monoid}
 
+  @min_i64 -9_223_372_036_854_775_808
+  @max_i64 9_223_372_036_854_775_807
+
+  test "the six presets agree with direct calculations through overlapping updates" do
+    initial = [7, -2, 5, 1, 6]
+    updates = [{0, 5, 4}, {0, 4, 7}, {1, 2, -3}, {2, 4, 0}, {1, 5, -1}, {2, 2, 9}]
+
+    for mode <- [:add, :assign], aggregation <- [:min, :max, :sum] do
+      tree = LazySegmentTreeInt.new(initial, mode, aggregation)
+
+      values =
+        Enum.reduce(updates, initial, fn {left, right, action}, values ->
+          assert LazySegmentTreeInt.update(tree, left, right, action) == :ok
+
+          updated =
+            values
+            |> Enum.with_index()
+            |> Enum.map(fn {value, index} ->
+              cond do
+                index < left or index >= right -> value
+                mode == :add -> value + action
+                mode == :assign -> action
+              end
+            end)
+
+          for l <- 0..5, r <- l..5 do
+            expected = expected_aggregate(Enum.slice(updated, l, r - l), aggregation)
+            assert LazySegmentTreeInt.query(tree, l, r) == expected
+          end
+
+          updated
+        end)
+
+      assert LazySegmentTreeInt.set(tree, 3, -9) == :ok
+      assert LazySegmentTreeInt.get(tree, 3) == -9
+
+      assert LazySegmentTreeInt.all(tree) ==
+               expected_aggregate(List.replace_at(values, 3, -9), aggregation)
+
+      empty = LazySegmentTreeInt.new([], mode, aggregation)
+      assert LazySegmentTreeInt.update(empty, 0, 0, -1) == :ok
+      assert LazySegmentTreeInt.all(empty) == expected_aggregate([], aggregation)
+    end
+  end
+
+  test "assigns signed 64-bit extremes and both zero and negative one" do
+    for aggregation <- [:min, :max] do
+      tree = LazySegmentTreeInt.new([1, 2, 3, 4], :assign, aggregation)
+
+      for value <- [@min_i64, @max_i64, 0, -1] do
+        assert LazySegmentTreeInt.update(tree, 0, 4, value) == :ok
+        assert LazySegmentTreeInt.get(tree, 2) == value
+        assert LazySegmentTreeInt.all(tree) == value
+      end
+    end
+  end
+
+  test "add-sum handles large aggregate changes that leave the stored sum in range" do
+    value = div(@max_i64, 2)
+    tree = LazySegmentTreeInt.new([value, value], :add, :sum)
+
+    assert LazySegmentTreeInt.update(tree, 0, 2, -value - 2) == :ok
+    assert LazySegmentTreeInt.all(tree) == -4
+    assert LazySegmentTreeInt.get(tree, 0) == -2
+  end
+
+  test "update_add_min supports presets and the custom min/add configuration" do
+    min = Monoid.new(@max_i64, &Kernel.min/2)
+    add = Monoid.new(0, &Kernel.+/2)
+    mapping = fn delta, value, _width -> value + delta end
+    values = [2, 5, 1, 4]
+    preset = LazySegmentTreeInt.new(values, :add, :min)
+    custom = LazySegmentTreeInt.new(values, min, add, mapping)
+
+    for tree <- [preset, custom] do
+      assert LazySegmentTreeInt.update_add_min(tree, 0, 4, 10) == :ok
+      assert LazySegmentTreeInt.update_add_min(tree, 2, 4, 3) == :ok
+      assert LazySegmentTreeInt.query(tree, 1, 4) == 14
+      assert LazySegmentTreeInt.all(tree) == 12
+    end
+  end
+
   test "sums signed additions over half-open ranges in a padded tree" do
     tree = addition_tree([1, 2, 3, 4, 5])
 
@@ -80,4 +162,9 @@ defmodule UtilityElixir.LazySegmentTreeIntTest do
     mapping = fn delta, total, width -> total + delta * width end
     LazySegmentTreeInt.new(values, sum, sum, mapping)
   end
+
+  @spec expected_aggregate([integer()], LazySegmentTreeInt.aggregation()) :: integer()
+  defp expected_aggregate(values, :min), do: Enum.min(values, fn -> @max_i64 end)
+  defp expected_aggregate(values, :max), do: Enum.max(values, fn -> @min_i64 end)
+  defp expected_aggregate(values, :sum), do: Enum.sum(values)
 end
