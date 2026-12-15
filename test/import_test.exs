@@ -79,6 +79,18 @@ defmodule UtilityElixir.ImportTest do
     assert Code.compile_file(path) == []
   end
 
+  test "the standalone lazy segment tree copy includes Monoid" do
+    path = Path.expand("../lib/import/lazy_segment_tree_import.exs", __DIR__)
+    standalone = File.read!(path)
+
+    monoid = guarded_source("monoid", UtilityElixir.Monoid)
+    lazy_segment_tree = guarded_source("lazy_segment_tree", UtilityElixir.LazySegmentTree)
+    assert standalone == monoid <> "\n" <> lazy_segment_tree
+    assert Code.ensure_loaded?(UtilityElixir.Monoid)
+    assert Code.ensure_loaded?(UtilityElixir.LazySegmentTree)
+    assert Code.compile_file(path) == []
+  end
+
   test "the standalone copy reuses modules already compiled by Mix" do
     path = Path.expand("../lib/import/dijkstra_import.exs", __DIR__)
 
