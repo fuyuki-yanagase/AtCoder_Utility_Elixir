@@ -9,7 +9,8 @@ defmodule UtilityElixir.UnionFindTest do
   end
 
   test "initialization example" do
-    uf = init_example() |> UF.unite(0, 2)
+    uf = init_example()
+    assert ^uf = UF.unite(uf, 0, 2)
     assert UF.connected?(uf, 0, 2)
     assert UF.size(uf, 2) == 2
   end
@@ -25,10 +26,9 @@ defmodule UtilityElixir.UnionFindTest do
   end
 
   test "keeps the root of the larger component in either argument order" do
-    uf = UF.new(3) |> UF.unite(0, 1)
-    larger_root = UF.root(uf, 0)
-
     for {u, v} <- [{0, 2}, {2, 0}] do
+      uf = UF.new(3) |> UF.unite(0, 1)
+      larger_root = UF.root(uf, 0)
       merged = UF.unite(uf, u, v)
 
       assert UF.root(merged, 2) == larger_root
@@ -51,6 +51,16 @@ defmodule UtilityElixir.UnionFindTest do
     assert UF.groups(updated) == [[0, 3, 5], [1, 4], [2]]
     assert UF.size(updated, 0) == 3
     assert UF.size(updated, 4) == 2
-    assert UF.groups(initial) == [[0], [1], [2], [3], [4], [5]]
+    assert UF.groups(initial) == [[0, 3, 5], [1, 4], [2]]
+  end
+
+  test "rejects vertices outside the configured size" do
+    empty = UF.new(0)
+    assert_raise ArgumentError, fn -> UF.root(empty, 0) end
+
+    uf = UF.new(2)
+    assert_raise ArgumentError, fn -> UF.size(uf, -1) end
+    assert_raise ArgumentError, fn -> UF.unite(uf, 0, 2) end
+    assert UF.groups(uf) == [[0], [1]]
   end
 end
