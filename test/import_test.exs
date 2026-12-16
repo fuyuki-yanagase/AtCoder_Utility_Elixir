@@ -58,6 +58,21 @@ defmodule UtilityElixir.ImportTest do
     assert Code.compile_file(path) == []
   end
 
+  test "the standalone longest increasing subsequence copy includes BinarySearch" do
+    path = Path.expand("../lib/import/longest_increasing_subsequence_import.exs", __DIR__)
+    standalone = read_source!(path)
+
+    search = guarded_source("binary_search", UtilityElixir.BinarySearch)
+
+    lis =
+      guarded_source("longest_increasing_subsequence", UtilityElixir.LongestIncreasingSubsequence)
+
+    assert standalone == search <> "\n" <> lis
+    assert Code.ensure_loaded?(UtilityElixir.BinarySearch)
+    assert Code.ensure_loaded?(UtilityElixir.LongestIncreasingSubsequence)
+    assert Code.compile_file(path) == []
+  end
+
   test "the standalone permutation and combination copy includes ModPow" do
     path = Path.expand("../lib/import/permutation_combination_import.exs", __DIR__)
     standalone = read_source!(path)
